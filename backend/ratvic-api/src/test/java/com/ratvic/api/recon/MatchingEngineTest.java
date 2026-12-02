@@ -1,8 +1,18 @@
 package com.ratvic.api.recon;
 
-import com.ratvic.api.recon.engine.MatchModels.*;
 import com.ratvic.api.recon.engine.MatchingEngine;
 import com.ratvic.api.recon.engine.ReasonCode;
+// Explicit single-type imports: this test lives in com.ratvic.api.recon, whose JPA entities
+// are also called Invoice, InvoiceLine, PurchaseOrder and PurchaseOrderLine. A wildcard
+// import of MatchModels.* would lose to those same-package types.
+import com.ratvic.api.recon.engine.MatchModels.Invoice;
+import com.ratvic.api.recon.engine.MatchModels.InvoiceLine;
+import com.ratvic.api.recon.engine.MatchModels.MatchResult;
+import com.ratvic.api.recon.engine.MatchModels.PurchaseOrder;
+import com.ratvic.api.recon.engine.MatchModels.PurchaseOrderLine;
+import com.ratvic.api.recon.engine.MatchModels.Receipt;
+import com.ratvic.api.recon.engine.MatchModels.Status;
+import com.ratvic.api.recon.engine.MatchModels.TolerancePolicy;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
