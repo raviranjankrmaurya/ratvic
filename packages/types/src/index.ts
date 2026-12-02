@@ -267,3 +267,52 @@ export interface CampaignStats {
   deliveryRate: number;
   byStatus: Record<string, number>;
 }
+
+/* Media library ------------------------------------------------------------- */
+
+export type MediaKind = "BANNER" | "PRODUCT" | "PROFILE" | "THUMBNAIL" | "SLICE" | "GENERIC";
+
+export interface MediaVariant {
+  format: "WEBP" | "AVIF" | "JPEG" | "PNG";
+  width: number;
+  height: number;
+  sizeBytes: number;
+  objectKey: string;
+  url: string;
+  thumbnail: boolean;
+}
+
+export interface MediaAsset {
+  id: string;
+  kind: MediaKind;
+  title: string;
+  altText: string;
+  folder: string;
+  mimeType: string;
+  sizeBytes: number;
+  width: number;
+  height: number;
+  checksum: string;
+  status: "ACTIVE" | "DELETED";
+  version: number;
+  ownerUserId: string | null;
+  createdAt: string;
+  updatedAt: string;
+  publicUrl: string;
+  variants: MediaVariant[];
+}
+
+export interface MediaCapabilities {
+  readableFormats: string[];
+  writableFormats: string[];
+  maxUploadBytes: number;
+  widths: number[];
+  storageProvider: string;
+}
+
+export interface CropSelection {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}

@@ -87,6 +87,27 @@ ratvic:
   ai:
     enabled: ${RATVIC_AI_ENABLED:false}
     max-tokens-per-run: 4000
+  media:
+    # `r2` in production (Cloudflare R2, S3-compatible). `local` writes to disk for development
+    # and serves through the authenticated /api/v1/media/blob endpoint.
+    provider: ${RATVIC_MEDIA_PROVIDER:local}
+    bucket: ${R2_BUCKET:}
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key-id: ${R2_ACCESS_KEY_ID:}
+    secret-access-key: ${R2_SECRET_ACCESS_KEY:}
+    # Optional custom domain in front of the bucket. When set, variants are served publicly from
+    # it (immutable, versioned keys); when empty, the API returns presigned URLs instead.
+    public-base-url: ${R2_PUBLIC_BASE_URL:}
+    endpoint: ${R2_ENDPOINT:}
+    max-upload-bytes: ${RATVIC_MEDIA_MAX_UPLOAD_BYTES:20971520}
+    presign-ttl-seconds: ${RATVIC_MEDIA_PRESIGN_TTL_SECONDS:900}
+    widths: ${RATVIC_MEDIA_WIDTHS:320,640,1280}
+    formats: ${RATVIC_MEDIA_FORMATS:WEBP,AVIF}
+    quality: ${RATVIC_MEDIA_QUALITY:0.82}
+    thumbnail-width: ${RATVIC_MEDIA_THUMBNAIL_WIDTH:160}
+    max-dimension: ${RATVIC_MEDIA_MAX_DIMENSION:8000}
+    cache-control: ${RATVIC_MEDIA_CACHE_CONTROL:public, max-age=31536000, immutable}
+    local-root: ${RATVIC_MEDIA_LOCAL_ROOT:/var/ratvic/media}
 
 management:
   endpoints:

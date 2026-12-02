@@ -1,7 +1,8 @@
 import type {
   AgentView, AnalyticsSummary, ApprovalView, AuditEntryView, AuthResponse, Campaign, CampaignStats, CompanyRecord,
-  ContactRecord, CrmTask, Deal, DocumentView, EmailContact, ExceptionView, InvoiceView, Lead, MemberView,
-  OrganisationView, PageResponse, Proposal, Role, SessionUser, ToleranceView, ActivityRecord,
+  ContactRecord, CrmTask, Deal, DocumentView, EmailContact, ExceptionView, InvoiceView, Lead,
+  MediaAsset, MediaCapabilities, MediaKind, MemberView, OrganisationView, PageResponse, Proposal, Role, SessionUser,
+  ToleranceView, ActivityRecord,
 } from "@ratvic/types";
 import type { RatvicApi } from "./api";
 import { ApiError } from "./http";
@@ -19,11 +20,24 @@ const latency = (ms = 220) => new Promise((resolve) => setTimeout(resolve, ms));
 const uid = () => crypto.randomUUID();
 const iso = (daysAgo = 0) => new Date(Date.now() - daysAgo * 86_400_000).toISOString();
 
+/**
+ * Demonstration-only role override: set `sessionStorage["ratvic.mock.role"]` to an
+ * OWNER/ADMIN/APPROVER/ANALYST/VIEWER value to walk the permission-denied states without a
+ * backend. Ignored entirely in `api` mode.
+ */
+const demoRole = (() => {
+  try {
+    return (sessionStorage.getItem("ratvic.mock.role") as Role | null) ?? null;
+  } catch {
+    return null;
+  }
+})();
+
 const SESSION: SessionUser = {
   id: "u-1",
   email: "ops.lead@northwind-demo.example",
   fullName: "Aparna Rao",
-  role: "APPROVER",
+  role: demoRole ?? "APPROVER",
   organisationId: "org-1",
   organisationName: "Northwind Components (demo)",
 };
@@ -288,6 +302,47 @@ let campaigns: Campaign[] = [
     failedCount: 0,
     skippedCount: 0,
   },
+];
+
+/* Media library ------------------------------------------------------------- */
+
+const svgImage = (label: string, from: string, to: string) =>
+  `data:image/svg+xml;charset=utf-8,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="800" viewBox="0 0 1280 800">
+       <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+         <stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/>
+       </linearGradient></defs>
+       <rect width="1280" height="800" fill="url(#g)"/>
+       <circle cx="1010" cy="180" r="150" fill="#3DDC97" fill-opacity="0.25"/>
+       <text x="72" y="700" font-family="Inter, sans-serif" font-size="52" fill="#E8EDF2">${label}</text>
+     </svg>`,
+  )}`;
+
+function mockVariants(base: string, version: number) {
+  return [320, 640, 1280].map((width) => ({
+    format: "WEBP" as const,
+    width,
+    height: Math.round((width * 800) / 1280),
+    sizeBytes: width * 420,
+    objectKey: `media/${SESSION.organisationId}/mock/v${version}/${width}.webp`,
+    url: base,
+    thumbnail: false,
+  })).concat([{
+    format: "WEBP" as const,
+    width: 160,
+    height: 100,
+    sizeBytes: 9_800,
+    objectKey: `media/${SESSION.organisationId}/mock/v${version}/thumb.webp`,
+    url: base,
+    thumbnail: true,
+  }]);
+}
+
+let mediaAssets: MediaAsset[] = [
+  { id: "med-1", kind: "BANNER", title: "Homepage hero", altText: "Operations dashboard on a dark background", folder: "website", mimeType: "image/png", sizeBytes: 842_000, width: 1280, height: 800, checksum: "a1b2c3d4e5f6", status: "ACTIVE", version: 2, ownerUserId: SESSION.id, createdAt: iso(3), updatedAt: iso(1), publicUrl: "", variants: mockVariants(svgImage("Homepage hero", "#0B0F14", "#007A74"), 2) },
+  { id: "med-2", kind: "PRODUCT", title: "Reconciliation product shot", altText: "Reconciliation workspace with an exception panel", folder: "product", mimeType: "image/png", sizeBytes: 512_400, width: 1280, height: 800, checksum: "b2c3d4e5f6a1", status: "ACTIVE", version: 1, ownerUserId: SESSION.id, createdAt: iso(5), updatedAt: iso(5), publicUrl: "", variants: mockVariants(svgImage("Product shot", "#141A20", "#0F766E"), 1) },
+  { id: "med-3", kind: "PROFILE", title: "Aparna Rao", altText: "Portrait of Aparna Rao", folder: "team", mimeType: "image/jpeg", sizeBytes: 148_200, width: 1280, height: 800, checksum: "c3d4e5f6a1b2", status: "ACTIVE", version: 1, ownerUserId: "u-2", createdAt: iso(9), updatedAt: iso(9), publicUrl: "", variants: mockVariants(svgImage("Profile", "#1B232B", "#3DDC97"), 1) },
+  { id: "med-4", kind: "SLICE", title: "Manufacturing banner slice", altText: "Industrial production hall", folder: "website", mimeType: "image/webp", sizeBytes: 320_800, width: 1280, height: 800, checksum: "d4e5f6a1b2c3", status: "ACTIVE", version: 1, ownerUserId: SESSION.id, createdAt: iso(14), updatedAt: iso(14), publicUrl: "", variants: mockVariants(svgImage("Banner slice", "#0B0F14", "#33414E"), 1) },
 ];
 
 function paginate<T>(items: T[], page = 0, size = 10): PageResponse<T> {
@@ -638,6 +693,115 @@ export function createMockApi(): RatvicApi {
       if (status === "SENT") proposal.sentAt = new Date().toISOString();
       if (status === "ACCEPTED" || status === "DECLINED") proposal.decidedAt = new Date().toISOString();
       return proposal;
+    },
+
+    async mediaCapabilities(): Promise<MediaCapabilities> {
+      await latency(60);
+      return {
+        readableFormats: ["jpg", "png", "gif", "webp", "avif"],
+        writableFormats: ["WEBP", "AVIF"],
+        maxUploadBytes: 20 * 1024 * 1024,
+        widths: [320, 640, 1280],
+        storageProvider: "mock (Cloudflare R2 in production)",
+      };
+    },
+    async listMedia({ page = 0, size = 24, kind, q }) {
+      await latency();
+      let filtered = mediaAssets;
+      if (kind) filtered = filtered.filter((m) => m.kind === kind);
+      if (q) filtered = filtered.filter((m) => m.title.toLowerCase().includes(q.toLowerCase()));
+      return paginate(filtered, page, size);
+    },
+    async getMedia(id) {
+      await latency(80);
+      const asset = mediaAssets.find((m) => m.id === id);
+      if (!asset) throw new ApiError("Media asset was not found", 404, "not_found");
+      return asset;
+    },
+    async uploadMedia({ file, kind, title, altText, folder, crop }) {
+      await latency(700);
+      requireRole("ANALYST");
+      if (!file.type.startsWith("image/")) throw new ApiError("Only images can be uploaded", 422, "unsupported_type");
+      if (file.size > 20 * 1024 * 1024) throw new ApiError("Images must be 20 MB or smaller", 413, "file_too_large");
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new ApiError("The file could not be read", 400, "read_failed"));
+        reader.readAsDataURL(file);
+      });
+      const asset: MediaAsset = {
+        id: uid(),
+        kind: kind as MediaKind,
+        title: title || file.name.replace(/\.[^.]+$/, ""),
+        altText: altText || title || "Uploaded image",
+        folder: folder || "library",
+        mimeType: file.type,
+        sizeBytes: file.size,
+        width: crop?.width ?? 1280,
+        height: crop?.height ?? 800,
+        checksum: uid().replace(/-/g, "").slice(0, 12),
+        status: "ACTIVE",
+        version: 1,
+        ownerUserId: SESSION.id,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        publicUrl: "",
+        variants: mockVariants(dataUrl, 1),
+      };
+      mediaAssets = [asset, ...mediaAssets];
+      return asset;
+    },
+    async replaceMedia({ id, file, crop }) {
+      await latency(650);
+      requireRole("ANALYST");
+      const index = mediaAssets.findIndex((m) => m.id === id);
+      if (index < 0) throw new ApiError("Media asset was not found", 404, "not_found");
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new ApiError("The file could not be read", 400, "read_failed"));
+        reader.readAsDataURL(file);
+      });
+      const current = mediaAssets[index];
+      const next: MediaAsset = {
+        ...current,
+        mimeType: file.type,
+        sizeBytes: file.size,
+        width: crop?.width ?? current.width,
+        height: crop?.height ?? current.height,
+        version: current.version + 1,
+        updatedAt: new Date().toISOString(),
+        variants: mockVariants(dataUrl, current.version + 1),
+      };
+      mediaAssets = mediaAssets.map((m, i) => (i === index ? next : m));
+      return next;
+    },
+    async updateMedia(id, input) {
+      await latency(220);
+      requireRole("ANALYST");
+      const index = mediaAssets.findIndex((m) => m.id === id);
+      if (index < 0) throw new ApiError("Media asset was not found", 404, "not_found");
+      const updated = { ...mediaAssets[index], ...input, updatedAt: new Date().toISOString() } as MediaAsset;
+      mediaAssets = mediaAssets.map((m, i) => (i === index ? updated : m));
+      return updated;
+    },
+    async deleteMedia(id) {
+      await latency(300);
+      requireRole("ADMIN");
+      const index = mediaAssets.findIndex((m) => m.id === id);
+      if (index < 0) throw new ApiError("Media asset was not found", 404, "not_found");
+      mediaAssets = mediaAssets.filter((m) => m.id !== id);
+    },
+    async presignMedia(id, format = "WEBP", width = 640) {
+      await latency(120);
+      const asset = mediaAssets.find((m) => m.id === id);
+      if (!asset) throw new ApiError("Media asset was not found", 404, "not_found");
+      const variant = asset.variants.find((v) => v.format === format && v.width === width) ?? asset.variants[0];
+      return {
+        url: variant.url,
+        expiresAt: new Date(Date.now() + 900_000).toISOString(),
+        cacheControl: "public, max-age=31536000, immutable",
+      };
     },
 
     async listCampaigns({ page = 0, size = 10 }) {

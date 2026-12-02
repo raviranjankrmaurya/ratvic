@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import {
-  Activity, Boxes, Building2, FileStack, Headphones, LayoutDashboard, Plug, Settings2, ShieldCheck, Users, Wallet,
+  Activity, Boxes, Building2, FileStack, Headphones, ImageIcon, LayoutDashboard, Plug, Settings2, ShieldCheck,
+  Users, Wallet,
 } from "lucide-react";
 import { AppShell, type AppNavSection } from "@ratvic/ui";
 import { api } from "@ratvic/api-client";
@@ -26,6 +27,7 @@ export function ConsoleShell() {
         { label: "Agents", to: "/agents", icon: <ShieldCheck className="size-4" aria-hidden />, badge: agents.data?.filter((a) => !a.enabled).length },
         { label: "Integrations", to: "/integrations", icon: <Plug className="size-4" aria-hidden /> },
         { label: "Projects", to: "/projects", icon: <FileStack className="size-4" aria-hidden /> },
+        { label: "Media library", to: "/media", icon: <ImageIcon className="size-4" aria-hidden /> },
         { label: "CMS", to: "/cms", icon: <FileStack className="size-4" aria-hidden /> },
       ],
     },

@@ -83,6 +83,55 @@ no code path depends on it yet (rate limiting is in-process; see
 provider blip must not take the API out of service. When Redis-backed rate limiting lands,
 add `redis` to `management.endpoint.health.group.readiness.include`.
 
+## Step 2b — Cloudflare R2 (media library)
+
+Image and media binaries live in R2. PostgreSQL keeps only metadata, and Redis only caches
+the metadata view — no binary is ever stored in either.
+
+1. **Create the bucket** — Cloudflare dashboard → R2 → *Create bucket*, e.g. `ratvic-media`.
+   Choose the jurisdiction closest to your Render region (Singapore ↔ APAC).
+2. **Create an API token** — R2 → *Manage API tokens* → *Create API token* → permission
+   **Object Read & Write**, scoped to that one bucket. Note the **Access Key ID** and
+   **Secret Access Key**; the secret is shown once.
+3. **Decide how images are served:**
+   - **Public domain (recommended)** — connect a custom domain (e.g. `cdn.ratvic.com`) to the
+     bucket and set `R2_PUBLIC_BASE_URL=https://cdn.ratvic.com`. Variants are then served
+     directly by Cloudflare with a one-year immutable cache. This is what makes the CDN
+     useful and keeps the API out of the image path.
+   - **Private bucket** — leave `R2_PUBLIC_BASE_URL` empty. The API returns presigned URLs
+     (default 15 minutes) for every variant.
+4. **Set the Render environment variables:**
+
+   | Variable | Value |
+   | --- | --- |
+   | `RATVIC_MEDIA_PROVIDER` | `r2` (already in the blueprint) |
+   | `R2_ACCOUNT_ID` | Cloudflare account id (R2 → *Account details*) |
+   | `R2_BUCKET` | `ratvic-media` |
+   | `R2_ACCESS_KEY_ID` | from the API token |
+   | `R2_SECRET_ACCESS_KEY` | from the API token |
+   | `R2_PUBLIC_BASE_URL` | custom domain, or empty for presigned URLs |
+
+The endpoint is derived as `https://<account-id>.r2.cloudflarestorage.com`; set
+`R2_ENDPOINT` only to override it. The API fails fast at startup if `RATVIC_MEDIA_PROVIDER=r2`
+and any credential is missing — a misconfigured deploy does not start and then fail on the
+first upload.
+
+**Object keys** are `media/{orgId}/{mediaId}/v{version}/{hash}-{width}.{ext}`, so:
+
+- they are immutable, which is why the cache header is `max-age=31536000, immutable`;
+- replacing an image writes new keys under a new version, so a CDN never serves stale bytes
+  and no purge is required;
+- the media id in every content reference never changes.
+
+**AVIF:** variants are generated when the JVM has an AVIF ImageIO writer. This image ships
+WEBP out of the box and reports `writableFormats` from `GET /api/v1/media/capabilities`;
+AVIF is skipped (and reported) rather than silently missing. To enable it, add an AVIF
+ImageIO plugin to the runtime image or switch the encoder in `ImagePipeline`.
+
+**Invoice PDFs are a separate store.** `documents` still uses the API's local disk
+(`RATVIC_STORAGE*`), which is why the blueprint keeps the persistent disk. Moving documents
+to R2 is a small change behind the existing `DocumentStorage` port and is not done here.
+
 ## Step 3 — Deploy the blueprint
 
 1. Render dashboard → **New → Blueprint** → connect this repository.
@@ -177,6 +226,9 @@ credentials — so treat a green result as the first real proof, not a formality
 | Site calls `localhost:8080` | `VITE_API_BASE_URL` set after the last build | redeploy the static site with a cleared build cache |
 | First request after idle takes ~60 s | Render free web service cold start (+ Neon compute resume) | use a paid instance for demos, or warm it before a call |
 | `/actuator/health` shows `redis: DOWN` but API serves | Redis unreachable or TLS/auth wrong | fix credentials; readiness is unaffected by design |
+| API will not start: "Media provider is 'r2' but R2_… are not all set" | one of the five R2 variables is missing | fill all five, or set `RATVIC_MEDIA_PROVIDER=local` for a disk-backed run |
+| Upload returns 500 `no_image_encoder` | no ImageIO writer for the configured formats | keep `RATVIC_MEDIA_FORMATS=WEBP` or add the AVIF plugin |
+| Images 403 after upload | bucket is private but `R2_PUBLIC_BASE_URL` is set to a domain that is not connected | either connect the domain or clear the variable to use presigned URLs |
 | `No space left` / documents vanish after deploy | disk not attached (free plan) | attach the disk on a paid instance, or implement the S3 adapter |
 
 ## What this document does not claim

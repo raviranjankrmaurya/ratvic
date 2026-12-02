@@ -1,7 +1,8 @@
 import type {
   AgentView, AnalyticsSummary, ApprovalView, AuditEntryView, AuthResponse, Campaign, CampaignStats,
-  CompanyRecord, ContactRecord, CrmTask, Deal, DocumentView, EmailContact, ExceptionView, InvoiceView,
-  Lead, MemberView, OrganisationView, PageResponse, Proposal, Role, SessionUser, ToleranceView, ActivityRecord,
+  CompanyRecord, ContactRecord, CropSelection, CrmTask, Deal, DocumentView, EmailContact, ExceptionView,
+  InvoiceView, Lead, MediaAsset, MediaCapabilities, MediaKind, MemberView, OrganisationView, PageResponse,
+  Proposal, Role, SessionUser, ToleranceView, ActivityRecord,
 } from "@ratvic/types";
 import { ApiError, createHttp, tokenStore } from "./http";
 
@@ -62,6 +63,16 @@ export interface RatvicApi {
   listProposals(dealId?: string): Promise<Proposal[]>;
   createProposal(input: Record<string, unknown>): Promise<Proposal>;
   setProposalStatus(id: string, status: string): Promise<Proposal>;
+
+  /* media library */
+  mediaCapabilities(): Promise<MediaCapabilities>;
+  listMedia(params: { page?: number; size?: number; kind?: MediaKind; q?: string }): Promise<PageResponse<MediaAsset>>;
+  getMedia(id: string): Promise<MediaAsset>;
+  uploadMedia(input: { file: File; kind: MediaKind; title?: string; altText?: string; folder?: string; crop?: CropSelection }): Promise<MediaAsset>;
+  replaceMedia(input: { id: string; file: File; crop?: CropSelection }): Promise<MediaAsset>;
+  updateMedia(id: string, input: { title?: string; altText?: string; folder?: string }): Promise<MediaAsset>;
+  deleteMedia(id: string): Promise<void>;
+  presignMedia(id: string, format?: string, width?: number): Promise<{ url: string; expiresAt: string; cacheControl: string }>;
 
   /* campaigns */
   listCampaigns(params: { page?: number; size?: number }): Promise<PageResponse<Campaign>>;
@@ -147,6 +158,41 @@ export const httpApi: RatvicApi = {
   listProposals: async (dealId) => http.request(`/api/v1/crm/proposals?dealId=${dealId ?? ""}`),
   createProposal: (input) => http.request("/api/v1/crm/proposals", { method: "POST", body: input }),
   setProposalStatus: (id, status) => http.request(`/api/v1/crm/proposals/${id}/status`, { method: "PATCH", body: { status } }),
+
+  mediaCapabilities: () => http.request("/api/v1/media/capabilities"),
+  listMedia: (p) => http.request(`/api/v1/media?${qs(p)}`),
+  getMedia: (id) => http.request(`/api/v1/media/${id}`),
+  uploadMedia: ({ file, kind, title, altText, folder, crop }) => {
+    const form = new FormData();
+    form.append("file", file);
+    const params = new URLSearchParams({ kind });
+    if (title) params.set("title", title);
+    if (altText) params.set("altText", altText);
+    if (folder) params.set("folder", folder);
+    if (crop) {
+      params.set("cropX", String(crop.x));
+      params.set("cropY", String(crop.y));
+      params.set("cropWidth", String(crop.width));
+      params.set("cropHeight", String(crop.height));
+    }
+    return http.request(`/api/v1/media?${params.toString()}`, { method: "POST", formData: form });
+  },
+  replaceMedia: ({ id, file, crop }) => {
+    const form = new FormData();
+    form.append("file", file);
+    const params = new URLSearchParams();
+    if (crop) {
+      params.set("cropX", String(crop.x));
+      params.set("cropY", String(crop.y));
+      params.set("cropWidth", String(crop.width));
+      params.set("cropHeight", String(crop.height));
+    }
+    return http.request(`/api/v1/media/${id}/content?${params.toString()}`, { method: "PUT", formData: form });
+  },
+  updateMedia: (id, input) => http.request(`/api/v1/media/${id}`, { method: "PATCH", body: input }),
+  deleteMedia: (id) => http.request(`/api/v1/media/${id}`, { method: "DELETE" }),
+  presignMedia: (id, format, width) =>
+    http.request(`/api/v1/media/${id}/presign`, { method: "POST", body: { format, width } }),
 
   listCampaigns: (p) => http.request(`/api/v1/campaigns?${qs(p)}`),
   createCampaign: (input) => http.request("/api/v1/campaigns", { method: "POST", body: input }),

@@ -79,6 +79,32 @@ organisations 1─n tolerance_settings (versioned, append-only)
 Tolerance policies are **append-only and versioned**. A match record stores the hash of the
 policy that produced it, so a decision made in March can be explained in December.
 
+## Media library
+
+```
+Admin Console ── multipart ──> API ── validate (magic bytes, size, dimensions)
+                                 │
+                                 ├── ImagePipeline: crop → resize → encode WEBP (+AVIF if available)
+                                 ├── PostgreSQL: media_assets + media_variants (metadata only)
+                                 ├── Cloudflare R2: originals and every variant
+                                 └── Redis: short-lived metadata view cache (evicted on write)
+```
+
+Three properties make the library safe to embed in content:
+
+1. **Stable ids.** Content references `media_assets.id`. Replacing the bytes increments
+   `current_version` and writes new object keys; the id never changes.
+2. **Immutable, versioned keys.** `media/{org}/{id}/v{n}/{hash}-{w}.{ext}` cannot be served
+   stale, so variants ship with `Cache-Control: max-age=31536000, immutable` and a
+   replacement needs no CDN purge.
+3. **Binaries out of the database.** PostgreSQL holds keys, MIME type, dimensions, size,
+   checksum, alt text and ownership. Redis holds a five-minute view cache. Neither holds
+   image bytes.
+
+Uploads are validated by magic bytes rather than the declared content type, capped by size
+and dimension, and every write is audited. Deletion soft-deletes the row and removes the
+objects; the audit entry records who removed what.
+
 ## Front-end architecture
 
 - **Routing** — `react-router-dom`, every route lazily loaded and code-split.

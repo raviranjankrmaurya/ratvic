@@ -68,6 +68,19 @@ rejected.
 | Misbehaving agent | Disable at agent, organisation or platform level, with a recorded reason |
 | Data leaving the network | Feature flag (`RATVIC_AI_ENABLED`); the gateway is a port, so a self-hosted model is a swap |
 
+## Media uploads
+
+| Risk | Control |
+| --- | --- |
+| Disguised file (`.exe` renamed `.png`) | type decided by magic bytes, never the declared content type |
+| Oversized payload | 20 MB cap at the servlet and again in the service; 8000 px dimension cap |
+| Decompression bomb | dimension cap is checked after decode, before any variant is generated |
+| Path traversal | object keys are generated server-side from UUIDs; the local adapter also rejects keys escaping its root |
+| Cross-tenant read | every query is organisation-scoped and RLS applies to `media_assets` / `media_variants` |
+| Credential leakage | R2 keys stay in the API process; the browser only ever sees presigned or public URLs |
+| Unauthorised write | upload/replace require ANALYST+, delete requires ADMIN, enforced in the service |
+| Orphaned objects | replacement deletes the previous version's objects after the new ones are stored |
+
 ## Secrets
 
 - Read from the environment (`RATVIC_JWT_SECRET`, `RESEND_API_KEY`, `RATVIC_AI_API_KEY`,

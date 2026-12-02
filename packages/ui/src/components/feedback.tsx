@@ -38,11 +38,19 @@ export function Modal({
   const ref = useRef<HTMLDivElement>(null);
   const titleId = useId();
   const descId = useId();
+  // onClose is usually an inline arrow, so its identity changes on every parent render (every
+  // keystroke). Keeping it in a ref lets the effect below depend on `open` alone — otherwise it
+  // re-runs mid-typing, restores body scroll and moves focus, which can dismiss the dialog when
+  // the next keystroke is a space.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") onCloseRef.current();
       if (e.key === "Tab" && ref.current) {
         const nodes = ref.current.querySelectorAll<HTMLElement>('a[href],button:not([disabled]),input,select,textarea,[tabindex]:not([tabindex="-1"])');
         if (!nodes.length) return;
@@ -59,14 +67,21 @@ export function Modal({
     };
     document.addEventListener("keydown", onKey);
     const previous = document.activeElement as HTMLElement | null;
-    window.setTimeout(() => ref.current?.querySelector<HTMLElement>("button, input, [href]")?.focus(), 30);
     document.body.style.overflow = "hidden";
+    // Focus the first real field once, and never steal focus from something already inside the
+    // panel — the close button must not receive keystrokes meant for the form.
+    const focusTimer = window.setTimeout(() => {
+      const panel = ref.current;
+      if (!panel || panel.contains(document.activeElement)) return;
+      panel.querySelector<HTMLElement>("input, textarea, select, [href], button:not([aria-label='Close dialog'])")?.focus();
+    }, 30);
     return () => {
       document.removeEventListener("keydown", onKey);
+      window.clearTimeout(focusTimer);
       document.body.style.overflow = "";
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>
@@ -91,11 +106,11 @@ export function Modal({
             exit={{ opacity: 0, y: 8, scale: 0.99 }}
             transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             className={cn(
-              "relative w-full overflow-hidden rounded-lg border border-line bg-surface shadow-lg",
+              "relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-lg",
               size === "sm" ? "max-w-sm" : size === "lg" ? "max-w-2xl" : "max-w-lg",
             )}
           >
-            <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
+            <div className="flex shrink-0 items-start justify-between gap-4 border-b border-line px-5 py-4">
               <div>
                 <h2 id={titleId} className="text-base font-medium text-ink">
                   {title}
@@ -110,8 +125,10 @@ export function Modal({
                 <X className="size-4" aria-hidden />
               </button>
             </div>
-            {children ? <div className="px-5 py-4">{children}</div> : null}
-            {footer ? <div className="flex justify-end gap-2 border-t border-line bg-bg/40 px-5 py-3">{footer}</div> : null}
+            {/* Long content (an image crop preview, for instance) must scroll inside the panel:
+                otherwise the footer actions end up below the viewport with no way to reach them. */}
+            {children ? <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">{children}</div> : null}
+            {footer ? <div className="flex shrink-0 justify-end gap-2 border-t border-line bg-bg/40 px-5 py-3">{footer}</div> : null}
           </motion.div>
         </div>
       ) : null}
@@ -138,16 +155,22 @@ export function Drawer({
   side?: "right" | "left";
 }) {
   const titleId = useId();
+  const onCloseRef = useRef(onClose);
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
     document.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
     };
-  }, [open, onClose]);
+  }, [open]);
 
   return createPortal(
     <AnimatePresence>

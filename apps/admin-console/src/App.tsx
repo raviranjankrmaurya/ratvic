@@ -13,6 +13,7 @@ const Agents = lazy(() => import("@/pages/Agents"));
 const Integrations = lazy(() => import("@/pages/Integrations"));
 const Projects = lazy(() => import("@/pages/Projects"));
 const Cms = lazy(() => import("@/pages/Cms"));
+const MediaLibrary = lazy(() => import("@/pages/MediaLibrary"));
 const Billing = lazy(() => import("@/pages/Billing"));
 const Support = lazy(() => import("@/pages/Support"));
 const Audit = lazy(() => import("@/pages/Audit"));
@@ -35,6 +36,7 @@ export function App() {
         <Route path="integrations" element={page(Integrations)} />
         <Route path="projects" element={page(Projects)} />
         <Route path="cms" element={page(Cms)} />
+        <Route path="media" element={page(MediaLibrary)} />
         <Route path="billing" element={page(Billing)} />
         <Route path="support" element={page(Support)} />
         <Route path="audit" element={page(Audit)} />
