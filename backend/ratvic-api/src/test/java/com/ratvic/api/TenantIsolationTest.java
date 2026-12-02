@@ -25,7 +25,10 @@ import static org.assertj.core.api.Assertions.assertThat;
  * means one customer could read another customer's invoices.
  */
 @SpringBootTest
-@Testcontainers
+// Runs wherever a Docker daemon is available (local dev, a runner with Docker) and is
+// skipped — not failed — where it is not. A skipped isolation test is a missing proof, not
+// a passing one: run this suite before any release that touches tenancy.
+@Testcontainers(disabledWithoutDocker = true)
 class TenantIsolationTest {
 
     @Container
