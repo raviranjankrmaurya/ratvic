@@ -43,14 +43,15 @@ jobs:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest
     needs: [frontend, backend]
+    # The official image ships the browsers and their system libraries, pinned to the same
+    # Playwright version. Installing them with `--with-deps` fails on the current runner
+    # image (Ubuntu 26.04): several font packages it wants no longer exist in apt.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+      options: --ipc=host
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-          cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
       # Playwright owns the preview server (see webServer in playwright.config.ts).
       # Starting a second one here caused "port 4173 is already used".
       - run: npx playwright test
