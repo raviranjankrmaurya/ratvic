@@ -51,11 +51,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - name: Start the website against the demo adapter
-        run: |
-          npm run build:website
-          npx vite preview --port 4173 --outDir apps/website/dist &
-          npx wait-on http://localhost:4173
+      # Playwright owns the preview server (see webServer in playwright.config.ts).
+      # Starting a second one here caused "port 4173 is already used".
       - run: npx playwright test
       - uses: actions/upload-artifact@v4
         if: failure()
