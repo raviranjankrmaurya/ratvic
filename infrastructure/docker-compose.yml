@@ -1,0 +1,92 @@
+# RATVIC local stack: PostgreSQL, Redis, the API, and the four front-end surfaces.
+# Copy .env.example to .env and fill in the secrets before running.
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ratvic
+      POSTGRES_USER: ratvic
+      POSTGRES_PASSWORD: ${RATVIC_DB_PASSWORD:-ratvic}
+    ports: ["5432:5432"]
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ratvic -d ratvic"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["6379:6379"]
+    volumes: ["redisdata:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ../backend/ratvic-api
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    environment:
+      RATVIC_DB_URL: jdbc:postgresql://postgres:5432/ratvic
+      RATVIC_DB_USER: ratvic
+      RATVIC_DB_PASSWORD: ${RATVIC_DB_PASSWORD:-ratvic}
+      RATVIC_REDIS_HOST: redis
+      RATVIC_JWT_SECRET: ${RATVIC_JWT_SECRET:?set RATVIC_JWT_SECRET in .env}
+      RATVIC_CORS_ORIGINS: http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:5176
+      RATVIC_STORAGE: local
+      RATVIC_STORAGE_ROOT: /var/ratvic/documents
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RATVIC_EMAIL_FROM: ${RATVIC_EMAIL_FROM:-RATVIC <hello@ratvic.com>}
+      RATVIC_AI_ENABLED: ${RATVIC_AI_ENABLED:-false}
+      RATVIC_AI_API_KEY: ${RATVIC_AI_API_KEY:-}
+    ports: ["8080:8080"]
+    volumes: ["documents:/var/ratvic/documents"]
+
+  website:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev:website -- --host"
+    volumes: ["..:/app"]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+    ports: ["5173:5173"]
+
+  customer-app:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev:app -- --host"
+    volumes: ["..:/app"]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+      VITE_DATA_MODE: api
+    ports: ["5174:5174"]
+
+  admin-console:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev:console -- --host"
+    volumes: ["..:/app"]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+      VITE_DATA_MODE: api
+    ports: ["5175:5175"]
+
+  crm:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npm run dev:crm -- --host"
+    volumes: ["..:/app"]
+    environment:
+      VITE_API_BASE_URL: http://localhost:8080
+      VITE_DATA_MODE: api
+    ports: ["5176:5176"]
+
+volumes:
+  pgdata:
+  redisdata:
+  documents:

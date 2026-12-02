@@ -1,0 +1,90 @@
+# RATVIC
+
+Governed AI operations infrastructure. **Build. Integrate. Automate. Govern.**
+
+A monorepo containing four applications, a shared design system, a typed API client and a
+Spring Boot backend:
+
+| Surface | Path | Purpose |
+| --- | --- | --- |
+| Corporate website | `apps/website` | ratvic.com — 22 routes, editorial design, real content |
+| Customer application | `apps/customer-app` | app.ratvic.com — reconciliation, approvals, documents, agents, audit |
+| Administration console | `apps/admin-console` | console.ratvic.com — organisations, products, agents, security posture |
+| CRM | `apps/crm` | crm.ratvic.com — leads, deals, proposals, consent-aware email campaigns |
+| API | `backend/ratvic-api` | Spring Boot 3 / Java 21 modular monolith, PostgreSQL + Flyway |
+| Design system | `packages/design-tokens`, `packages/ui` | Tokens, Tailwind preset and the component library |
+| Shared logic | `packages/types`, `packages/validation`, `packages/api-client` | Domain types, Zod schemas, REST client |
+
+## Quick start
+
+```bash
+npm install
+
+npm run dev:website     # http://localhost:5173
+npm run dev:app         # http://localhost:5174
+npm run dev:console     # http://localhost:5175
+npm run dev:crm         # http://localhost:5176
+```
+
+The front ends call `VITE_API_BASE_URL` (default `http://localhost:8080`). To explore the
+three product surfaces without a database, run them with the demonstration adapter:
+
+```bash
+VITE_DATA_MODE=mock npm run dev:app
+```
+
+Every screen labels the mode (`Demo data` in the header). Production builds must use
+`VITE_DATA_MODE=api`.
+
+### Full stack
+
+```bash
+cp infrastructure/.env.example infrastructure/.env   # set RATVIC_JWT_SECRET
+docker compose -f infrastructure/docker-compose.yml up --build
+```
+
+The API applies its Flyway migrations on start, including the row-level-security
+policies. `infrastructure/seed-demo.sql` adds a fictional organisation if you want data
+to look at immediately.
+
+## Deployment
+
+`render.yaml` is a Render Blueprint covering Postgres, Redis, the API (Docker) and the
+four static sites. Steps, environment variables and the free-tier caveats are in
+`docs/DEPLOY-RENDER.md`.
+
+## Verification
+
+```bash
+npx vitest run                 # component, content-integrity and validation tests
+npm run build                  # typecheck + production build for all four surfaces
+cd backend/ratvic-api && mvn verify
+npx playwright test            # end-to-end, needs the built site
+```
+
+## What is real, and what is not
+
+`docs/DELIVERY-STATUS.md` is the honest ledger: which parts were executed and verified in
+the build environment, which were written but not compiled there, and which features are
+deliberately incomplete. Read it before evaluating the project.
+
+Two policies are enforced in code rather than promised in prose:
+
+- **No automated payment release.** Approvals are recorded server-side; the platform never
+  generates a payment instruction.
+- **No invented credentials.** Case studies are labelled `Concept Project` or
+  `Product Demonstration`, and no client name, logo or performance figure is published.
+
+## Documentation
+
+- `docs/ARCHITECTURE.md` — module boundaries, data model, why a modular monolith
+- `docs/SECURITY.md` — authentication, RBAC, tenant isolation, audit, AI controls
+- `docs/ASSETS.md` — image manifest with licences and attribution
+- `docs/CONTENT-GOVERNANCE.md` — what may and may not be published
+- `docs/RUNBOOK.md` — local run, migrations, incident and disable procedures
+- `docs/DEPLOY-RENDER.md` — Render blueprint, environment variables, free-tier caveats
+- `docs/DELIVERY-STATUS.md` — verified vs unverified, and known gaps
+
+## Licence
+
+Proprietary. All rights reserved. Photography licences are listed in `docs/ASSETS.md`.
