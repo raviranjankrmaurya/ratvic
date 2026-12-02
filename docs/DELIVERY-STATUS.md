@@ -108,3 +108,36 @@ at the source rather than worked around:
 | E2E | `expect(locator).toContainText` received `"Engineering work we can show…"` | genuine UI bug: `AnimatedText` emitted non-breaking spaces between words, breaking text search and copy/paste. Spaces are now real text nodes. |
 
 Front-end job: `npx vitest run` (36 tests) plus all four production builds — green.
+
+## Media library — Cloudflare R2 (2026-12-02)
+
+Binaries live in R2; Neon holds metadata; Redis caches the metadata view. No image bytes are
+written to PostgreSQL or Redis.
+
+Verified in this environment:
+
+| Check | Result |
+| --- | --- |
+| Backend compile + tests (CI) | 39 tests pass: `MediaServiceTest` (8) and `R2PresignTest` (3) included |
+| Upload pipeline | real image → 3 widths + thumbnail per writable format, original retained |
+| Replacement | media id unchanged, version 1 → 2, previous objects deleted, new keys under `/v2/` |
+| Deletion | row soft-deleted, every variant object removed, subsequent read 404s |
+| Validation | non-image rejected by magic bytes; 21 MB upload rejected before decode |
+| Presigning | private bucket → signed URL with `X-Amz-Signature`, secret never present; public base URL bypasses signing |
+| Admin Console (browser, mock adapter) | upload → 4 cards become 5, drawer shows id/version/variants, replace → version 2, delete → back to 4; APPROVER sees no delete control |
+| Console build | `MediaLibrary` ships as its own 16 kB chunk |
+
+Not verified — stated plainly:
+
+- **No request reached Cloudflare R2.** There are no R2 credentials in this environment, so the
+  S3 client and presigner were exercised only as local computations. The first real check is an
+  upload through the deployed API with `RATVIC_MEDIA_PROVIDER=r2`.
+- **AVIF was never produced.** The runtime has no AVIF ImageIO writer, so the pipeline reports
+  it as unwritable and generates WEBP only. This is the designed behaviour, not a failure, but
+  it means the AVIF path is unproven.
+- **The API image was not built here** (no Docker daemon) — the AWS SDK and WebP plugin are
+  proven by the Maven build and tests in CI, not by a container run.
+
+Two UI bugs were found by driving the real browser and are fixed: the modal re-ran its focus
+effect on every keystroke (stealing focus to the close button, so typing a space dismissed the
+upload dialog), and modal content taller than the viewport had no internal scroll.
