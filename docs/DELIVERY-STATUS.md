@@ -64,3 +64,31 @@ Captured from the production build by a headless browser, not from a design file
 The customer screenshots were produced by driving the app in a browser: type credentials,
 submit, land on `/overview`, navigate through the sidebar. The run reported zero console
 errors.
+
+## Deployment reconfiguration — external Neon + external Redis (2026-12-02)
+
+Render no longer provisions the database or the cache. `render.yaml` declares only the API
+(Docker) and the four static sites; PostgreSQL (Neon) and Redis (external provider) are
+supplied as prompted `sync: false` variables.
+
+Verified in this environment:
+
+| Check | Result |
+| --- | --- |
+| `npx vitest run` | 36/36 pass, including 14 new configuration tests |
+| `render.yaml` structure | No `databases:` block, no `type: redis`, no `fromDatabase`/`fromService`; 1 Docker + 4 static services |
+| `application.yml` parses | Datasource `sslmode` placeholder, Redis `ssl.enabled`/`password`/`username`, readiness group `readinessState,db` |
+| Environment contract | Every `${VAR}` the app reads is documented in `.env.example` (except `PORT`, platform-injected); every secret-bearing var is prompted by `render.yaml` |
+| Front-end builds | All four build with `VITE_API_BASE_URL` set; the URL is inlined and the `localhost:8080` fallback is tree-shaken out |
+| Secret scan of bundles | No credential or connection string in any built asset (the only match was an env var *name* rendered by the console's integration page) |
+| `scripts/preflight.mjs` | Valid config → exit 0; 5 deliberate faults → exit 1 with each named; unreachable host with `--connect` → exit 2 with the failure reported |
+
+Not verified — stated plainly:
+
+- **No connection was made to Neon or to a Redis provider.** I have no credentials, so
+  `--connect` has only been exercised against a deliberately unreachable host.
+- **The API image has not been built.** This sandbox has no Docker daemon and no Maven
+  Central access; the Dockerfile change (liveness health check) is reviewed, not executed.
+- **No Render deploy was run**, so CORS wiring and the readiness gate are unproven in situ.
+  The first real signal is `POST /api/v1/auth/register` returning 201 (step 4 of
+  `docs/DEPLOY-RENDER.md`).

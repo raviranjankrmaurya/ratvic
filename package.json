@@ -18,7 +18,9 @@
     "test": "vitest run",
     "build:app": "npm run build -w @ratvic/customer-app",
     "build:console": "npm run build -w @ratvic/admin-console",
-    "build:crm": "npm run build -w @ratvic/crm"
+    "build:crm": "npm run build -w @ratvic/crm",
+    "preflight": "node scripts/preflight.mjs --env infrastructure/.env",
+    "preflight:connect": "node scripts/preflight.mjs --env infrastructure/.env --connect"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.2",

@@ -1,33 +1,25 @@
 # Render Blueprint — RATVIC.
 #
-# One managed PostgreSQL, one Key Value (Redis) instance, the Spring Boot API as a
-# Docker web service, and the four front ends as static sites.
+# Topology:
+#   - Spring Boot API (Docker)            -> Render web service
+#   - Website / Customer app / Console / CRM -> Render static sites (4)
+#   - PostgreSQL                          -> EXTERNAL (Neon), not managed by Render
+#   - Redis                               -> EXTERNAL provider, not managed by Render
+#
+# This blueprint intentionally declares NO `databases:` block and NO `type: redis`
+# service. Every database and cache value is `sync: false`, which means Render asks for
+# it in the dashboard at deploy time and never stores it in this repository.
 #
 # Deploy: Render dashboard -> New -> Blueprint -> pick this repository.
-# Everything marked `sync: false` is asked for in the dashboard and never stored here.
+# Full instructions, including how to obtain each value: docs/DEPLOY-RENDER.md
 #
 # NOTE ON THE API PLAN
-#   The API is declared on `starter` because it mounts a persistent disk for uploaded
-#   documents. Render disks are not available on the free instance type: to run free,
-#   delete the `disk:` block below and accept that documents are lost on redeploy
-#   (metadata rows survive in Postgres, the files do not).
-
-databases:
-  - name: ratvic-db
-    databaseName: ratvic
-    user: ratvic
-    plan: free
-    region: singapore
+#   The API runs on `starter` because it mounts a persistent disk for uploaded documents.
+#   Render disks are not available on the free instance type. To run free, delete the
+#   `disk:` block and accept that document files are lost on redeploy (their metadata rows
+#   survive in Neon, the bytes do not) — a broken state you should not show a customer.
 
 services:
-  # ---------------------------------------------------------------- infrastructure
-  - type: redis
-    name: ratvic-redis
-    plan: free
-    region: singapore
-    maxmemoryPolicy: allkeys-lru
-    ipAllowList: []
-
   # ------------------------------------------------------------------------- API
   - type: web
     name: ratvic-api
@@ -36,58 +28,67 @@ services:
     region: singapore
     rootDir: backend/ratvic-api
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /actuator/health
+    # Readiness gates traffic; it includes the database and excludes the (unused) cache.
+    healthCheckPath: /actuator/health/readiness
     autoDeploy: true
     disk:
       name: ratvic-documents
       mountPath: /var/ratvic/documents
       sizeGB: 1
     envVars:
-      - key: RATVIC_DB_HOST
-        fromDatabase:
-          name: ratvic-db
-          property: host
-      - key: RATVIC_DB_PORT
-        fromDatabase:
-          name: ratvic-db
-          property: port
-      - key: RATVIC_DB_NAME
-        fromDatabase:
-          name: ratvic-db
-          property: database
+      # ---------------------------------------------------------------- Neon PostgreSQL
+      # Full JDBC URL, e.g.
+      #   jdbc:postgresql://ep-xxx-pooler.ap-southeast-1.aws.neon.tech/ratvic?sslmode=require
+      # The value is never committed; it is entered in the Render dashboard.
+      - key: RATVIC_DB_URL
+        sync: false
       - key: RATVIC_DB_USER
-        fromDatabase:
-          name: ratvic-db
-          property: user
+        sync: false
       - key: RATVIC_DB_PASSWORD
-        fromDatabase:
-          name: ratvic-db
-          property: password
+        sync: false
+      # Neon requires TLS. `require` encrypts the connection; use `verify-full` with the
+      # provider CA mounted in the image if you need certificate pinning.
+      - key: RATVIC_DB_SSLMODE
+        value: require
+      # Small pool: Neon's pooler multiplexes, so a large per-instance pool exhausts limits.
+      - key: RATVIC_DB_POOL_MAX
+        value: "10"
+      - key: RATVIC_DB_POOL_MIN
+        value: "2"
+
+      # ------------------------------------------------------------------ external Redis
       - key: RATVIC_REDIS_HOST
-        fromService:
-          type: redis
-          name: ratvic-redis
-          property: host
+        sync: false
       - key: RATVIC_REDIS_PORT
-        fromService:
-          type: redis
-          name: ratvic-redis
-          property: port
+        sync: false
+      - key: RATVIC_REDIS_PASSWORD
+        sync: false
+      # Optional: set only if the provider issues a username (ACL-style auth).
+      - key: RATVIC_REDIS_USERNAME
+        sync: false
+      # Most hosted providers expose TLS on a `rediss://` endpoint. Set false only for a
+      # private network endpoint that terminates TLS elsewhere.
+      - key: RATVIC_REDIS_SSL
+        value: "true"
+
+      # ------------------------------------------------------------------------ platform
       - key: RATVIC_JWT_SECRET
         generateValue: true
+      # Comma-separated, no trailing slash: the four static site URLs (add after first deploy).
+      - key: RATVIC_CORS_ORIGINS
+        sync: false
       - key: RATVIC_STORAGE
         value: local
       - key: RATVIC_STORAGE_ROOT
         value: /var/ratvic/documents
-      # Comma-separated list of the static site URLs, added after the first deploy.
-      - key: RATVIC_CORS_ORIGINS
-        sync: false
-      # Optional: leave blank to use the logging sender (no mail leaves the process).
+
+      # --------------------------------------------------------------------- integrations
+      # Optional: blank uses the logging sender, so no mail leaves the process.
       - key: RESEND_API_KEY
         sync: false
       - key: RATVIC_EMAIL_FROM
         value: RATVIC <hello@ratvic.com>
-      # Optional: model access. The platform runs deterministic-only when disabled.
+      # Optional: the platform runs deterministic-only while disabled.
       - key: RATVIC_AI_ENABLED
         value: "false"
       - key: RATVIC_AI_API_KEY
@@ -101,6 +102,7 @@ services:
     staticPublishPath: ./apps/website/dist
     autoDeploy: true
     envVars:
+      # Baked in at build time: changing it requires a redeploy of this site.
       - key: VITE_API_BASE_URL
         sync: false
     routes:
@@ -129,7 +131,7 @@ services:
         source: /*
         destination: /index.html
 
-  # ------------------------------------------------------------- admin console
+  # ------------------------------------------------------------------ admin console
   - type: web
     name: ratvic-console
     runtime: static
@@ -139,6 +141,8 @@ services:
     envVars:
       - key: VITE_API_BASE_URL
         sync: false
+      - key: VITE_DATA_MODE
+        value: api
     routes:
       - type: rewrite
         source: /*
@@ -154,6 +158,8 @@ services:
     envVars:
       - key: VITE_API_BASE_URL
         sync: false
+      - key: VITE_DATA_MODE
+        value: api
     routes:
       - type: rewrite
         source: /*

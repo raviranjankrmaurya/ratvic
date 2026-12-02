@@ -49,8 +49,20 @@ to look at immediately.
 
 ## Deployment
 
-`render.yaml` is a Render Blueprint covering Postgres, Redis, the API (Docker) and the
-four static sites. Steps, environment variables and the free-tier caveats are in
+`render.yaml` is a Render Blueprint for the API (Docker) and the four static sites.
+**PostgreSQL and Redis are external services** — Neon and your own Redis provider — and are
+wired in through prompted (`sync: false`) environment variables. No database or cache is
+provisioned by Render, and no credential is stored in this repository.
+
+Before deploying, validate the environment contract:
+
+```bash
+cp infrastructure/.env.example infrastructure/.env    # fill in Neon + Redis values
+npm run preflight                                     # shape validation, no network
+npm run preflight:connect                             # also test TLS + auth reachability
+```
+
+Steps, every environment variable, troubleshooting and the free-tier caveats are in
 `docs/DEPLOY-RENDER.md`.
 
 ## Verification

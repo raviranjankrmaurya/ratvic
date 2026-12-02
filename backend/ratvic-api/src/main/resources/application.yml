@@ -2,13 +2,26 @@ spring:
   application:
     name: ratvic-api
   datasource:
-    # RATVIC_DB_URL wins when set; otherwise the discrete parts are used, which is what
-    # managed platforms (Render, Railway) can inject from their database resources.
-    url: ${RATVIC_DB_URL:jdbc:postgresql://${RATVIC_DB_HOST:localhost}:${RATVIC_DB_PORT:5432}/${RATVIC_DB_NAME:ratvic}}
+    # External managed PostgreSQL (Neon). RATVIC_DB_URL wins when set — it is the full
+    # JDBC URL including TLS parameters, which is what the provider console gives you.
+    # Otherwise the discrete parts build the URL.
+    #   Neon requires TLS: set RATVIC_DB_SSLMODE=require in every deployed environment.
+    #   The default `prefer` keeps local Docker Compose working (its Postgres has no TLS)
+    #   while still negotiating TLS wherever the server supports it.
+    url: ${RATVIC_DB_URL:jdbc:postgresql://${RATVIC_DB_HOST:localhost}:${RATVIC_DB_PORT:5432}/${RATVIC_DB_NAME:ratvic}?sslmode=${RATVIC_DB_SSLMODE:prefer}}
     username: ${RATVIC_DB_USER:ratvic}
     password: ${RATVIC_DB_PASSWORD:ratvic}
     hikari:
-      maximum-pool-size: 12
+      pool-name: ratvic-pool
+      # A small pool is correct against a pooled/serverless Postgres: the provider's pooler
+      # multiplexes connections, so 10 per instance keeps the provider's limit intact.
+      maximum-pool-size: ${RATVIC_DB_POOL_MAX:10}
+      minimum-idle: ${RATVIC_DB_POOL_MIN:2}
+      connection-timeout: 10000
+      validation-timeout: 5000
+      idle-timeout: 300000
+      max-lifetime: 1200000
+      keepalive-time: 120000
   jpa:
     open-in-view: false
     hibernate:
@@ -23,8 +36,18 @@ spring:
     baseline-on-migrate: false
   data:
     redis:
+      # External Redis provider with TLS and AUTH. Every value comes from the provider's
+      # console; nothing is defaulted to a real host.
       host: ${RATVIC_REDIS_HOST:localhost}
       port: ${RATVIC_REDIS_PORT:6379}
+      username: ${RATVIC_REDIS_USERNAME:}
+      password: ${RATVIC_REDIS_PASSWORD:}
+      ssl:
+        enabled: ${RATVIC_REDIS_SSL:false}
+      timeout: ${RATVIC_REDIS_TIMEOUT:3s}
+      connect-timeout: ${RATVIC_REDIS_CONNECT_TIMEOUT:5s}
+      lettuce:
+        shutdown-timeout: 200ms
   ai:
     openai:
       api-key: ${RATVIC_AI_API_KEY:}
@@ -74,6 +97,18 @@ management:
     health:
       probes:
         enabled: true
+      # Readiness is what the platform load balancer gates traffic on, so it includes the
+      # database (the API cannot serve without it). Redis is reported as a component of
+      # /actuator/health but is deliberately excluded from readiness: no code path in this
+      # release depends on the cache, so a provider blip must not take the API out.
+      group:
+        readiness:
+          include: readinessState,db
+  health:
+    db:
+      enabled: true
+    redis:
+      enabled: true
 
 logging:
   level:
