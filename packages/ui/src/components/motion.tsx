@@ -1,5 +1,5 @@
 import { motion, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from "framer-motion";
-import { useRef, type ReactNode } from "react";
+import { Fragment, useRef, type ReactNode } from "react";
 import { cn } from "../lib/cn";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -86,17 +86,21 @@ export function AnimatedText({
   return (
     <As className={className} aria-label={text}>
       {words.map((word, i) => (
-        <span key={`${word}-${i}`} className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden>
-          <motion.span
-            className={cn("inline-block", highlight && word.includes(highlight) && "text-accent")}
-            initial={{ y: "110%" }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.7, delay: delay + i * 0.045, ease: EASE }}
-          >
-            {word}
-            {i < words.length - 1 ? "\u00A0" : ""}
-          </motion.span>
-        </span>
+        <Fragment key={`${word}-${i}`}>
+          <span className="inline-block overflow-hidden pb-[0.08em] align-bottom" aria-hidden>
+            <motion.span
+              className={cn("inline-block", highlight && word.includes(highlight) && "text-accent")}
+              initial={{ y: "110%" }}
+              animate={{ y: 0 }}
+              transition={{ duration: 0.7, delay: delay + i * 0.045, ease: EASE }}
+            >
+              {word}
+            </motion.span>
+          </span>
+          {/* A real space between the inline-block word wrappers: wrapping is unchanged,
+              and the DOM text stays copy-pasteable and matchable (no non-breaking spaces). */}
+          {i < words.length - 1 ? " " : null}
+        </Fragment>
       ))}
     </As>
   );

@@ -12,7 +12,8 @@ test.describe("public website", () => {
     await expect(page.getByRole("link", { name: /book a consultation/i }).first()).toBeVisible();
   });
 
-  test("primary navigation reaches each top-level section", async ({ page }) => {
+  test("primary navigation reaches each top-level section", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop navigation is behind the hamburger on mobile — see the mobile test");
     await page.goto("/");
     const targets = [
       { link: "Work", heading: /engineering work we can show/i, url: "/case-studies" },
@@ -36,8 +37,17 @@ test.describe("public website", () => {
 
   test("every image on the home page loads", async ({ page }) => {
     await page.goto("/");
-    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await page.waitForTimeout(1200);
+    await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = "auto";
+      for (let y = 0; y < document.body.scrollHeight; y += 600) {
+        window.scrollTo(0, y);
+        await new Promise((resolve) => setTimeout(resolve, 80));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForFunction(() => Array.from(document.images).every((image) => image.complete), null, {
+      timeout: 20_000,
+    });
     const broken = await page.evaluate(() =>
       Array.from(document.images)
         .filter((image) => !image.complete || image.naturalWidth === 0)
