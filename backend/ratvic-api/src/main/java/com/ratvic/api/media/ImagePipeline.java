@@ -44,6 +44,7 @@ public class ImagePipeline {
 
     public ImagePipeline(List<Integer> widths, List<MediaVariantFormat> formats, float quality,
                          int thumbnailWidth, int maxDimension) {
+        ImageIO.setUseCache(false);
         this.widths = widths.stream().filter(w -> w > 0).distinct().sorted().toList();
         this.formats = formats;
         this.quality = Math.min(1.0f, Math.max(0.1f, quality));
@@ -138,33 +139,56 @@ public class ImagePipeline {
         return out;
     }
 
+    /**
+     * Encodes with an explicit quality, degrading gracefully: some ImageIO plugins (the WebP
+     * plugin among them) reject a compression param, or refuse the source colour model. Each
+     * fallback is still a real encode of the original pixels — never a re-encode of a derivative.
+     */
     public byte[] encode(BufferedImage image, MediaVariantFormat format) {
+        List<Throwable> failures = new ArrayList<>();
         BufferedImage prepared = format == MediaVariantFormat.JPEG ? flatten(image) : image;
+
         try {
-            Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName(format.writerFormat());
-            if (!writers.hasNext()) {
-                throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "no_image_encoder",
-                        "No writer for " + format);
-            }
-            ImageWriter writer = writers.next();
-            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
-            try (ImageOutputStream stream = ImageIO.createImageOutputStream(buffer)) {
-                writer.setOutput(stream);
-                ImageWriteParam params = writer.getDefaultWriteParam();
-                if (params.canWriteCompressed()) {
-                    params.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
-                    params.setCompressionQuality(quality);
-                }
-                writer.write(null, new IIOImage(prepared, null, null), params);
-            } finally {
-                writer.dispose();
-            }
-            return buffer.toByteArray();
-        } catch (ApiException e) {
-            throw e;
+            return write(prepared, format, true);
         } catch (Exception e) {
-            throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "encode_failed",
-                    "The image could not be encoded as " + format);
+            failures.add(e);
+        }
+        try {
+            return write(prepared, format, false);
+        } catch (Exception e) {
+            failures.add(e);
+        }
+        try {
+            return write(flatten(prepared), format, false);
+        } catch (Exception e) {
+            failures.add(e);
+        }
+
+        Throwable last = failures.get(failures.size() - 1);
+        log.error("Encoding to {} failed after {} attempts: {}", format, failures.size(), last.toString());
+        throw new ApiException(HttpStatus.INTERNAL_SERVER_ERROR, "encode_failed",
+                "The image could not be encoded as " + format + ": " + last.getMessage());
+    }
+
+    private byte[] write(BufferedImage image, MediaVariantFormat format, boolean withQuality) throws Exception {
+        Iterator<ImageWriter> writers = ImageIO.getImageWritersByFormatName(format.writerFormat());
+        if (!writers.hasNext()) {
+            throw new IllegalStateException("No ImageIO writer registered for " + format.writerFormat());
+        }
+        ImageWriter writer = writers.next();
+        try (ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+             ImageOutputStream stream = ImageIO.createImageOutputStream(buffer)) {
+            writer.setOutput(stream);
+            ImageWriteParam params = writer.getDefaultWriteParam();
+            if (withQuality && params.canWriteCompressed()) {
+                params.setCompressionMode(ImageWriteParam.MODE_EXPLICIT);
+                params.setCompressionQuality(quality);
+            }
+            writer.write(null, new IIOImage(image, null, null), params);
+            stream.flush();
+            return buffer.toByteArray();
+        } finally {
+            writer.dispose();
         }
     }
 
