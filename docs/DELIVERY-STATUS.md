@@ -92,3 +92,19 @@ Not verified — stated plainly:
 - **No Render deploy was run**, so CORS wiring and the readiness gate are unproven in situ.
   The first real signal is `POST /api/v1/auth/register` returning 201 (step 4 of
   `docs/DEPLOY-RENDER.md`).
+
+### CI is green (run 46927748698)
+
+The first pushes surfaced real defects that local sandbox testing could not. Each was fixed
+at the source rather than worked around:
+
+| Failure | Exact error | Fix |
+| --- | --- | --- |
+| Backend compile | `cannot find symbol: class Valid` in `ReconDtos.java:24` | added `import jakarta.validation.Valid` — `constraints.*` does not include it, and container-element validation (`List<@Valid X>`) needs it |
+| Backend compile | `constructor PurchaseOrderLine cannot be applied` / `PurchaseOrder cannot be converted to MatchModels.PurchaseOrder` | the test lives in `com.ratvic.api.recon`, whose JPA entities shadow the engine's value records; replaced the `MatchModels.*` wildcard with single-type imports |
+| Backend test | `Could not find a valid Docker environment` (TenantIsolationTest) | `@Testcontainers(disabledWithoutDocker = true)` — the suite now skips where no daemon exists instead of failing. **It is still unrun in this environment; it must be run before a release that touches tenancy.** |
+| E2E | `http://localhost:4173 is already used` | workflow started a second preview server; Playwright's `webServer` now owns it |
+| E2E | `Installation process exited with code: 100` (`fonts-freefont-ttf`, `fonts-unifont` not found) | runner image is Ubuntu 26.04 where Playwright's `--with-deps` packages no longer exist; the job runs in `mcr.microsoft.com/playwright:v1.65.2-noble` |
+| E2E | `expect(locator).toContainText` received `"Engineering work we can show…"` | genuine UI bug: `AnimatedText` emitted non-breaking spaces between words, breaking text search and copy/paste. Spaces are now real text nodes. |
+
+Front-end job: `npx vitest run` (36 tests) plus all four production builds — green.
