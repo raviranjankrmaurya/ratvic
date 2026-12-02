@@ -35,12 +35,29 @@ describe("render.yaml topology", () => {
     expect(renderConfig).not.toMatch(/fromService/);
   });
 
-  it("declares the API plus exactly four static front ends", () => {
-    for (const name of ["ratvic-api", "ratvic-website", "ratvic-app", "ratvic-console", "ratvic-crm"]) {
-      expect(render, `missing service ${name}`).toContain(`name: ${name}`);
-    }
-    expect((render.match(/runtime: static/g) ?? []).length).toBe(4);
+  it("declares only the API — the four front ends are Vercel projects", () => {
+    expect(render).toContain("name: ratvic-api");
     expect((render.match(/runtime: docker/g) ?? []).length).toBe(1);
+    expect((render.match(/runtime: static/g) ?? []).length).toBe(0);
+    for (const app of ["website", "customer-app", "admin-console", "crm"]) {
+      expect(render, `${app} must not be a Render static site`).not.toContain(`ratvic-${app}`);
+    }
+  });
+
+  it("ships a Vercel config per front end with SPA rewrites and the right output", () => {
+    const apps: Array<[string, string]> = [
+      ["website", "build:website"],
+      ["customer-app", "build:app"],
+      ["admin-console", "build:console"],
+      ["crm", "build:crm"],
+    ];
+    for (const [app, script] of apps) {
+      const config = read(`apps/${app}/vercel.json`);
+      expect(config, `${app} build command`).toContain(script);
+      expect(config, `${app} output directory`).toContain(`apps/${app}/dist`);
+      expect(config, `${app} SPA rewrite`).toContain('"destination": "/index.html"');
+      expect(config, `${app} asset cache header`).toContain("immutable");
+    }
   });
 
   it("keeps the persistent document disk and gates traffic on readiness", () => {
@@ -59,9 +76,13 @@ describe("render.yaml topology", () => {
     expect(renderConfig).not.toMatch(/password:\s*["']?[A-Za-z0-9]{6,}/i);
   });
 
-  it("passes VITE_API_BASE_URL to every front end as a prompted value", () => {
-    expect((render.match(/VITE_API_BASE_URL/g) ?? []).length).toBe(4);
-    expect(renderConfig).not.toMatch(/VITE_API_BASE_URL\s*\n\s*value:/);
+  it("keeps the API URL out of the repository — it is a Vercel build-time variable", () => {
+    // Set per Vercel project, baked into the bundle at build time; never committed.
+    expect(renderConfig).not.toContain("VITE_API_BASE_URL");
+    expect(deployDoc).toContain("VITE_API_BASE_URL");
+    const vercelDoc = read("docs/DEPLOY-VERCEL.md");
+    expect(vercelDoc).toContain("VITE_API_BASE_URL");
+    expect(vercelDoc).not.toMatch(/VITE_API_BASE_URL\s*=\s*https?:\/\/[a-z0-9.-]+\.onrender\.com/);
   });
 
   it("requires the external database and cache values to be entered, not defaulted", () => {

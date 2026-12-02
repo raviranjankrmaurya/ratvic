@@ -2,6 +2,9 @@
 
 ## Topology
 
+The four front ends are deployed on **Vercel**, not Render — see `docs/DEPLOY-VERCEL.md`. This
+document covers the API and the external services it talks to.
+
 ```
 Browser
   ├─ ratvic-website   (Render static)  ─┐

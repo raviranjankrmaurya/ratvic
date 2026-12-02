@@ -49,7 +49,8 @@ to look at immediately.
 
 ## Deployment
 
-`render.yaml` is a Render Blueprint for the API (Docker) and the four static sites.
+`render.yaml` is a Render Blueprint for the API (Docker) only. The four front ends deploy to
+Vercel, each with its own `vercel.json` (`docs/DEPLOY-VERCEL.md`).
 **PostgreSQL and Redis are external services** — Neon and your own Redis provider — and are
 wired in through prompted (`sync: false`) environment variables. No database or cache is
 provisioned by Render, and no credential is stored in this repository.
@@ -94,7 +95,8 @@ Two policies are enforced in code rather than promised in prose:
 - `docs/ASSETS.md` — image manifest with licences and attribution
 - `docs/CONTENT-GOVERNANCE.md` — what may and may not be published
 - `docs/RUNBOOK.md` — local run, migrations, incident and disable procedures
-- `docs/DEPLOY-RENDER.md` — Render blueprint, environment variables, free-tier caveats
+- `docs/DEPLOY-RENDER.md` — Render API: blueprint, environment variables, free-tier caveats
+- `docs/DEPLOY-VERCEL.md` — Vercel front ends: projects, build-time variables, custom domains
 - `docs/DELIVERY-STATUS.md` — verified vs unverified, and known gaps
 
 ## Licence

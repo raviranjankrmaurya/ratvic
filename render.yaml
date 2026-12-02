@@ -1,10 +1,14 @@
 # Render Blueprint — RATVIC.
 #
 # Topology:
-#   - Spring Boot API (Docker)            -> Render web service
-#   - Website / Customer app / Console / CRM -> Render static sites (4)
+#   - Spring Boot API (Docker)            -> Render web service  (this file)
+#   - Website / Customer app / Console / CRM -> Vercel (docs/DEPLOY-VERCEL.md)
 #   - PostgreSQL                          -> EXTERNAL (Neon), not managed by Render
 #   - Redis                               -> EXTERNAL provider, not managed by Render
+#   - Media binaries                      -> EXTERNAL (Cloudflare R2)
+#
+# This file intentionally declares ONE service: the API. The four front ends are static
+# sites on Vercel, configured by a vercel.json in each app directory.
 #
 # This blueprint intentionally declares NO `databases:` block and NO `type: redis`
 # service. Every database and cache value is `sync: false`, which means Render asks for
@@ -111,74 +115,3 @@ services:
         value: "false"
       - key: RATVIC_AI_API_KEY
         sync: false
-
-  # --------------------------------------------------------------------- website
-  - type: web
-    name: ratvic-website
-    runtime: static
-    buildCommand: npm ci && npm run build:website
-    staticPublishPath: ./apps/website/dist
-    autoDeploy: true
-    envVars:
-      # Baked in at build time: changing it requires a redeploy of this site.
-      - key: VITE_API_BASE_URL
-        sync: false
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    headers:
-      - path: /assets/*
-        name: Cache-Control
-        value: public, max-age=31536000, immutable
-
-  # ------------------------------------------------------------- customer workspace
-  - type: web
-    name: ratvic-app
-    runtime: static
-    buildCommand: npm ci && npm run build:app
-    staticPublishPath: ./apps/customer-app/dist
-    autoDeploy: true
-    envVars:
-      - key: VITE_API_BASE_URL
-        sync: false
-      - key: VITE_DATA_MODE
-        value: api
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-
-  # ------------------------------------------------------------------ admin console
-  - type: web
-    name: ratvic-console
-    runtime: static
-    buildCommand: npm ci && npm run build:console
-    staticPublishPath: ./apps/admin-console/dist
-    autoDeploy: true
-    envVars:
-      - key: VITE_API_BASE_URL
-        sync: false
-      - key: VITE_DATA_MODE
-        value: api
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-
-  # ------------------------------------------------------------------------- CRM
-  - type: web
-    name: ratvic-crm
-    runtime: static
-    buildCommand: npm ci && npm run build:crm
-    staticPublishPath: ./apps/crm/dist
-    autoDeploy: true
-    envVars:
-      - key: VITE_API_BASE_URL
-        sync: false
-      - key: VITE_DATA_MODE
-        value: api
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
