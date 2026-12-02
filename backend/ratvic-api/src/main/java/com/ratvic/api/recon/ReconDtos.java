@@ -1,5 +1,6 @@
 package com.ratvic.api.recon;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
