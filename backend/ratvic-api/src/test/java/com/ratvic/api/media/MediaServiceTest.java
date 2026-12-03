@@ -5,8 +5,6 @@ import com.ratvic.api.audit.AuditService;
 import com.ratvic.api.common.ApiException;
 import com.ratvic.api.common.TenantContext;
 import com.ratvic.api.config.RatvicProperties;
-import com.ratvic.api.media.MediaRepositories.AssetRepository;
-import com.ratvic.api.media.MediaRepositories.VariantRepository;
 import com.ratvic.api.security.AppUserPrincipal;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

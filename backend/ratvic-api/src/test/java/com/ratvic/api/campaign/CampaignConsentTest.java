@@ -1,7 +1,6 @@
 package com.ratvic.api.campaign;
 
 import com.ratvic.api.audit.AuditService;
-import com.ratvic.api.campaign.CampaignRepositories.*;
 import com.ratvic.api.common.TenantContext;
 import com.ratvic.api.config.RatvicProperties;
 import org.junit.jupiter.api.AfterEach;

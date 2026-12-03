@@ -5,7 +5,6 @@ import com.ratvic.api.common.ApiException;
 import com.ratvic.api.common.TenantContext;
 import com.ratvic.api.security.AppUserPrincipal;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,17 +22,6 @@ public class AgentService {
                             BigDecimal confidenceThreshold, boolean enabled, UUID ownerUserId, String disabledReason) {}
 
     public record RunResult(UUID runId, String status, String output, long latencyMs) {}
-
-    @Repository
-    public interface AgentRepository extends JpaRepository<AgentConfig, UUID> {
-        List<AgentConfig> findByOrgIdOrderByCreatedAtAsc(UUID orgId);
-        java.util.Optional<AgentConfig> findByIdAndOrgId(UUID id, UUID orgId);
-    }
-
-    @Repository
-    public interface RunRepository extends JpaRepository<AgentRun, UUID> {
-        List<AgentRun> findTop50ByOrgIdAndAgentIdOrderByCreatedAtDesc(UUID orgId, UUID agentId);
-    }
 
     private final AgentRepository agents;
     private final RunRepository runs;

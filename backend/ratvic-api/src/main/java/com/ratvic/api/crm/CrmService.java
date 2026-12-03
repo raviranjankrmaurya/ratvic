@@ -4,7 +4,6 @@ import com.ratvic.api.audit.AuditService;
 import com.ratvic.api.common.ApiException;
 import com.ratvic.api.common.PageResponse;
 import com.ratvic.api.common.TenantContext;
-import com.ratvic.api.crm.CrmRepositories.*;
 import com.ratvic.api.security.AppUserPrincipal;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;

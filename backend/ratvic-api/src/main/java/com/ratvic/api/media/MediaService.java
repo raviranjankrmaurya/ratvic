@@ -7,8 +7,6 @@ import com.ratvic.api.common.PageResponse;
 import com.ratvic.api.common.TenantContext;
 import com.ratvic.api.config.RatvicProperties;
 import com.ratvic.api.media.MediaDtos.*;
-import com.ratvic.api.media.MediaRepositories.AssetRepository;
-import com.ratvic.api.media.MediaRepositories.VariantRepository;
 import com.ratvic.api.security.AppUserPrincipal;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

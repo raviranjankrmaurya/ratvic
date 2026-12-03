@@ -2,7 +2,7 @@ package com.ratvic.api;
 
 import com.ratvic.api.common.TenantContext;
 import com.ratvic.api.recon.Invoice;
-import com.ratvic.api.recon.ReconRepositories.InvoiceRepository;
+import com.ratvic.api.recon.InvoiceRepository;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
