@@ -37,7 +37,9 @@ reads it from this repository.
    ```
    postgresql://ratvic_app:PASSWORD@ep-cool-name-123456-pooler.ap-southeast-1.aws.neon.tech/ratvic?sslmode=require
    ```
-4. Convert it to a JDBC URL for `RATVIC_DB_URL` — prefix `jdbc:`:
+4. Use that string for `RATVIC_DB_URL`. Pasting it exactly as Neon gives it is fine — the API
+   prefixes `jdbc:` when the value starts with `postgresql://` or `postgres://` and logs a warning.
+   The explicit JDBC form is still preferred:
    ```
    jdbc:postgresql://ep-cool-name-123456-pooler.ap-southeast-1.aws.neon.tech/ratvic?sslmode=require
    ```
@@ -224,6 +226,7 @@ credentials — so treat a green result as the first real proof, not a formality
 | `PSQLException: The server does not support SSL` | `sslmode` sent to a server without TLS, or the reverse | Neon needs `require`; local compose needs `prefer` |
 | `PSQLException: FATAL: password authentication failed` | wrong role/password, or the URL still contains a placeholder | re-copy from Neon; URL-encode special characters in the password |
 | Deploy exits with `FlywayException: Unable to obtain connection` | Neon project suspended, or the role lacks CREATE | resume the project; grant the role schema privileges |
+| `URL must start with 'jdbc'` | `RATVIC_DB_URL` holds Neon's libpq string unchanged | not fatal any more — the API now prefixes `jdbc:postgresql://` itself and logs a warning. Setting the prefix yourself is still cleaner |
 | `UnknownHostException` on the Neon host | used the direct endpoint from a network that only routes the pooler, or a typo in `-pooler` | copy the pooled host exactly |
 | API healthy but the site shows CORS errors | `RATVIC_CORS_ORIGINS` missing the site's origin, or trailing slash | exact origins, comma-separated, no slash, redeploy API |
 | Site calls `localhost:8080` | `VITE_API_BASE_URL` set after the last build | redeploy the static site with a cleared build cache |
