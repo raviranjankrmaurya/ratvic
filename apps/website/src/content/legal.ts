@@ -16,8 +16,8 @@ export const privacy: LegalDoc = {
     {
       heading: "Who we are",
       body: [
-        "RATVIC Technologies (\"RATVIC\", \"we\", \"us\") operates ratvic.com and the RATVIC platform at app.ratvic.com, console.ratvic.com and crm.ratvic.com.",
-        "For questions about this policy or your data, write to privacy@ratvic.com. We aim to respond within seven working days.",
+        "RATVIC Technologies (\"RATVIC\", \"we\", \"us\") operates ratvic.in and the RATVIC platform at app.ratvic.in, console.ratvic.in and crm.ratvic.in.",
+        "For questions about this policy or your data, write to privacy@ratvic.in. We aim to respond within seven working days.",
       ],
     },
     {
@@ -75,7 +75,7 @@ export const privacy: LegalDoc = {
       heading: "Your rights",
       body: [
         "Depending on your jurisdiction you may have the right to access, correct, delete, restrict or port your data, to object to processing, and to withdraw consent.",
-        "Write to privacy@ratvic.com. We will verify your identity before acting, and we will explain if a legal obligation prevents us from complying.",
+        "Write to privacy@ratvic.in. We will verify your identity before acting, and we will explain if a legal obligation prevents us from complying.",
       ],
     },
     {
@@ -128,7 +128,7 @@ export const terms: LegalDoc = {
     {
       heading: "Platform terms",
       body: [
-        "Access to app.ratvic.com, console.ratvic.com and crm.ratvic.com is governed by your organisation's agreement with RATVIC, including service levels, data processing, security obligations and termination.",
+        "Access to app.ratvic.in, console.ratvic.in and crm.ratvic.in is governed by your organisation's agreement with RATVIC, including service levels, data processing, security obligations and termination.",
         "You are responsible for the accuracy of documents you upload and for the decisions your users approve.",
       ],
     },
@@ -160,7 +160,7 @@ export const terms: LegalDoc = {
     },
     {
       heading: "Contact",
-      body: ["Questions about these terms: legal@ratvic.com."],
+      body: ["Questions about these terms: legal@ratvic.in."],
     },
   ],
 };

@@ -41,7 +41,7 @@ services:
       RATVIC_STORAGE: local
       RATVIC_STORAGE_ROOT: /var/ratvic/documents
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-      RATVIC_EMAIL_FROM: ${RATVIC_EMAIL_FROM:-RATVIC <hello@ratvic.com>}
+      RATVIC_EMAIL_FROM: ${RATVIC_EMAIL_FROM:-RATVIC <hello@ratvic.in>}
       RATVIC_AI_ENABLED: ${RATVIC_AI_ENABLED:-false}
       RATVIC_AI_API_KEY: ${RATVIC_AI_API_KEY:-}
     ports: ["8080:8080"]

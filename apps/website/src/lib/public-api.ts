@@ -5,7 +5,7 @@
  */
 import type { ConsultationInput, ContactInput } from "@ratvic/validation";
 
-const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "https://api.ratvic.com";
+const BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined) ?? "https://api.ratvic.in";
 
 export class ApiError extends Error {
   status: number;

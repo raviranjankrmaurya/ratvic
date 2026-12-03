@@ -26,7 +26,7 @@ export default function Overview() {
         </div>
       )}
 
-      <SectionCard title="Latest website enquiries" description="Submitted through ratvic.com contact and consultation forms" className="mt-6">
+      <SectionCard title="Latest website enquiries" description="Submitted through ratvic.in contact and consultation forms" className="mt-6">
         {enquiries.isLoading ? (
           <LoadingSkeleton rows={3} label="Loading enquiries" />
         ) : enquiries.data?.items.length ? (

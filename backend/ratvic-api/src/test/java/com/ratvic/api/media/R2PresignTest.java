@@ -38,10 +38,10 @@ class R2PresignTest {
     @Test
     @DisplayName("a public base URL bypasses signing entirely")
     void usesPublicBaseUrlWhenConfigured() {
-        var storage = new R2MediaStorage(media("https://cdn.ratvic.com/"));
+        var storage = new R2MediaStorage(media("https://cdn.ratvic.in/"));
         String url = storage.presignGet("media/org/1/v1/abc-320.webp", Duration.ofMinutes(15), "public, max-age=60");
 
-        assertThat(url).isEqualTo("https://cdn.ratvic.com/media/org/1/v1/abc-320.webp");
+        assertThat(url).isEqualTo("https://cdn.ratvic.in/media/org/1/v1/abc-320.webp");
         assertThat(url).doesNotContain("X-Amz-Signature");
     }
 

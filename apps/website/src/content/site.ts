@@ -8,12 +8,12 @@ export const site = {
   corePositioning: "Governed AI Operations Infrastructure",
   description:
     "RATVIC designs, integrates and operates intelligent systems that help businesses automate operations, connect workflows and scale with confidence.",
-  email: "hello@ratvic.com",
-  salesEmail: "newbusiness@ratvic.com",
+  email: "hello@ratvic.in",
+  salesEmail: "newbusiness@ratvic.in",
   phone: "+91 80 4718 2200",
   address: "Level 6, Prestige Atrium, Central Street, Bengaluru 560001, India",
   hours: "Monday to Friday, 09:30–18:30 IST",
-  url: "https://ratvic.com",
+  url: "https://ratvic.in",
   social: [
     { label: "LinkedIn", href: "https://www.linkedin.com/company/ratvic" },
     { label: "GitHub", href: "https://github.com/ratvic" },

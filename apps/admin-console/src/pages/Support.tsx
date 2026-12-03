@@ -26,7 +26,7 @@ export default function Support() {
             { key: "status", header: "Status", render: (row) => <Badge>{row.status}</Badge> },
           ]}
           rows={enquiries.data?.items}
-          empty={{ title: "No requests", description: "Enquiries submitted on ratvic.com appear here." }}
+          empty={{ title: "No requests", description: "Enquiries submitted on ratvic.in appear here." }}
         />
       )}
     </div>

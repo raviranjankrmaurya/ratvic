@@ -86,7 +86,7 @@ class MediaServiceTest {
         RatvicProperties properties = new RatvicProperties(
                 new RatvicProperties.Security("test-secret-that-is-long-enough-for-hmac", 30, 14, List.of(), 120),
                 new RatvicProperties.Storage("local", storageRoot.toString()),
-                new RatvicProperties.Email("resend", "", "RATVIC <hello@ratvic.com>", "hello@ratvic.com"),
+                new RatvicProperties.Email("resend", "", "RATVIC <hello@ratvic.in>", "hello@ratvic.in"),
                 new RatvicProperties.Ai(false, 4000), media);
 
         ImagePipeline pipeline = new ImagePipeline(media.widths(), List.of(MediaVariantFormat.WEBP),

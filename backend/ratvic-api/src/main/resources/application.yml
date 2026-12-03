@@ -82,8 +82,8 @@ ratvic:
   email:
     provider: resend
     api-key: ${RESEND_API_KEY:}
-    from: ${RATVIC_EMAIL_FROM:RATVIC <hello@ratvic.com>}
-    reply-to: ${RATVIC_EMAIL_REPLY_TO:hello@ratvic.com}
+    from: ${RATVIC_EMAIL_FROM:RATVIC <hello@ratvic.in>}
+    reply-to: ${RATVIC_EMAIL_REPLY_TO:hello@ratvic.in}
   ai:
     enabled: ${RATVIC_AI_ENABLED:false}
     max-tokens-per-run: 4000

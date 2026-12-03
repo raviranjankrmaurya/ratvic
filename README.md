@@ -7,10 +7,10 @@ Spring Boot backend:
 
 | Surface | Path | Purpose |
 | --- | --- | --- |
-| Corporate website | `apps/website` | ratvic.com — 22 routes, editorial design, real content |
-| Customer application | `apps/customer-app` | app.ratvic.com — reconciliation, approvals, documents, agents, audit |
-| Administration console | `apps/admin-console` | console.ratvic.com — organisations, products, agents, security posture |
-| CRM | `apps/crm` | crm.ratvic.com — leads, deals, proposals, consent-aware email campaigns |
+| Corporate website | `apps/website` | ratvic.in — 22 routes, editorial design, real content |
+| Customer application | `apps/customer-app` | app.ratvic.in — reconciliation, approvals, documents, agents, audit |
+| Administration console | `apps/admin-console` | console.ratvic.in — organisations, products, agents, security posture |
+| CRM | `apps/crm` | crm.ratvic.in — leads, deals, proposals, consent-aware email campaigns |
 | API | `backend/ratvic-api` | Spring Boot 3 / Java 21 modular monolith, PostgreSQL + Flyway |
 | Design system | `packages/design-tokens`, `packages/ui` | Tokens, Tailwind preset and the component library |
 | Shared logic | `packages/types`, `packages/validation`, `packages/api-client` | Domain types, Zod schemas, REST client |
@@ -97,6 +97,7 @@ Two policies are enforced in code rather than promised in prose:
 - `docs/RUNBOOK.md` — local run, migrations, incident and disable procedures
 - `docs/DEPLOY-RENDER.md` — Render API: blueprint, environment variables, free-tier caveats
 - `docs/DEPLOY-VERCEL.md` — Vercel front ends: projects, build-time variables, custom domains
+- `docs/DOMAINS.md` — ratvic.in DNS on GoDaddy, apex/www, TLS, email records
 - `docs/DELIVERY-STATUS.md` — verified vs unverified, and known gaps
 
 ## Licence

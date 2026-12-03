@@ -294,7 +294,7 @@ public class CampaignService {
     /* ---------------------------------------------------------------- helpers */
 
     public String unsubscribeUrl(String email) {
-        return "https://api.ratvic.com/api/v1/public/unsubscribe?e=" + java.net.URLEncoder.encode(email, StandardCharsets.UTF_8)
+        return "https://api.ratvic.in/api/v1/public/unsubscribe?e=" + java.net.URLEncoder.encode(email, StandardCharsets.UTF_8)
                 + "&t=" + sign(email);
     }
 

@@ -10,7 +10,7 @@ const links = [
 ];
 
 export default function NotFound() {
-  usePageMeta({ title: "Page not found", description: "That page does not exist on ratvic.com.", path: "/404", noindex: true });
+  usePageMeta({ title: "Page not found", description: "That page does not exist on ratvic.in.", path: "/404", noindex: true });
   return (
     <section className="relative overflow-hidden">
       <Container className="flex min-h-[70vh] flex-col justify-center py-24">

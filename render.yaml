@@ -109,7 +109,7 @@ services:
       - key: RESEND_API_KEY
         sync: false
       - key: RATVIC_EMAIL_FROM
-        value: RATVIC <hello@ratvic.com>
+        value: RATVIC <hello@ratvic.in>
       # Optional: the platform runs deterministic-only while disabled.
       - key: RATVIC_AI_ENABLED
         value: "false"

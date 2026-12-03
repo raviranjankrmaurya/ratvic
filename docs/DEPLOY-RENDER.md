@@ -97,8 +97,8 @@ the metadata view — no binary is ever stored in either.
    **Object Read & Write**, scoped to that one bucket. Note the **Access Key ID** and
    **Secret Access Key**; the secret is shown once.
 3. **Decide how images are served:**
-   - **Public domain (recommended)** — connect a custom domain (e.g. `cdn.ratvic.com`) to the
-     bucket and set `R2_PUBLIC_BASE_URL=https://cdn.ratvic.com`. Variants are then served
+   - **Public domain (recommended)** — connect a custom domain (e.g. `cdn.ratvic.in`) to the
+     bucket and set `R2_PUBLIC_BASE_URL=https://cdn.ratvic.in`. Variants are then served
      directly by Cloudflare with a one-year immutable cache. This is what makes the CDN
      useful and keeps the API out of the image path.
    - **Private bucket** — leave `R2_PUBLIC_BASE_URL` empty. The API returns presigned URLs

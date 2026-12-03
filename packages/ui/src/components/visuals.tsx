@@ -135,7 +135,7 @@ export function DashboardPreview({ className }: { className?: string }) {
           <span className="size-2 rounded-full bg-line-strong" />
         </div>
         <p className="mx-auto rounded-xs border border-line bg-bg px-3 py-0.5 font-mono text-[10px] text-ink-muted">
-          app.ratvic.com / reconciliation
+          app.ratvic.in / reconciliation
         </p>
         <Badge tone="warning">Demo data</Badge>
       </div>

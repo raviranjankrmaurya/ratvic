@@ -6,7 +6,7 @@ export default function Cms() {
       <PageHeader
         eyebrow="CMS"
         title="Content"
-        description="Articles, pages and publication state for ratvic.com."
+        description="Articles, pages and publication state for ratvic.in."
         actions={<Badge tone="warning">Read-only in this build</Badge>}
       />
       <SectionCard title="Article authoring" description="API implemented, editor not yet built">

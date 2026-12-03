@@ -37,7 +37,7 @@ built without it calls `localhost`).
 
 | Variable | Value | Which projects |
 | --- | --- | --- |
-| `VITE_API_BASE_URL` | `https://ratvic-api.onrender.com` (or `https://api.ratvic.com`) | all four |
+| `VITE_API_BASE_URL` | `https://ratvic-api.onrender.com` (or `https://api.ratvic.in`) | all four |
 | `VITE_DATA_MODE` | `api` | app, console, crm |
 
 There is **no** database URL, Redis password, R2 key, JWT secret or Resend key on Vercel. If you
@@ -59,14 +59,17 @@ ever feel the need to add one, the answer is a new endpoint on the API instead.
 
 ## Custom domains
 
+`ratvic.in` is the production domain (apex primary, `www` redirects). The exact DNS records for
+GoDaddy are in `docs/DOMAINS.md`.
+
 | Host | Points at |
 | --- | --- |
-| `ratvic.com`, `www.ratvic.com` | `ratvic-website` (Vercel) |
-| `app.ratvic.com` | `ratvic-app` (Vercel) |
-| `console.ratvic.com` | `ratvic-console` (Vercel) |
-| `crm.ratvic.com` | `ratvic-crm` (Vercel) |
-| `api.ratvic.com` | Render API service |
-| `cdn.ratvic.com` | Cloudflare R2 bucket (media) |
+| `ratvic.in`, `www.ratvic.in` | `ratvic-website` (Vercel) |
+| `app.ratvic.in` | `ratvic-app` (Vercel) |
+| `console.ratvic.in` | `ratvic-console` (Vercel) |
+| `crm.ratvic.in` | `ratvic-crm` (Vercel) |
+| `api.ratvic.in` | Render API service |
+| `cdn.ratvic.in` | Cloudflare R2 bucket (media) |
 
 Vercel issues certificates automatically. Add each custom domain in **Project → Settings →
 Domains**, then update `RATVIC_CORS_ORIGINS` on Render to the custom origins.
@@ -92,7 +95,7 @@ curl -s https://ratvic-app.vercel.app/assets/index-*.js | grep -c "onrender.com"
 ```
 
 In the browser, also check the console for CORS errors and confirm images load from
-`cdn.ratvic.com` (or the presigned R2 URL).
+`cdn.ratvic.in` (or the presigned R2 URL).
 
 ## Troubleshooting
 

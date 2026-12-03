@@ -61,8 +61,8 @@ export default function Legal() {
                 <Eyebrow>Questions</Eyebrow>
                 <p className="mt-3 text-sm text-ink-secondary">
                   Write to{" "}
-                  <a href={`mailto:${content.slug === "privacy" ? "privacy@ratvic.com" : "legal@ratvic.com"}`}>
-                    {content.slug === "privacy" ? "privacy@ratvic.com" : "legal@ratvic.com"}
+                  <a href={`mailto:${content.slug === "privacy" ? "privacy@ratvic.in" : "legal@ratvic.in"}`}>
+                    {content.slug === "privacy" ? "privacy@ratvic.in" : "legal@ratvic.in"}
                   </a>{" "}
                   or post to {site.address}.
                 </p>
