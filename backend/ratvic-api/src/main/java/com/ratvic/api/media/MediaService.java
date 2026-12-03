@@ -224,8 +224,11 @@ public class MediaService {
         String hash = asset.getChecksum().substring(0, 12);
 
         // Keep the original too: re-crops and future formats must not re-encode a lossy derivative.
-        String originalKey = key(orgId, mediaId, version, "original." + extensionFor(asset.getMimeType()));
-        storage.put(originalKey, original, asset.getMimeType());
+        // On a small free bucket this can be switched off to save roughly one variant per image.
+        if (properties.media().storeOriginal()) {
+            String originalKey = key(orgId, mediaId, version, "original." + extensionFor(asset.getMimeType()));
+            storage.put(originalKey, original, asset.getMimeType());
+        }
 
         for (ImagePipeline.Generated generated : pipeline.generate(image, crop)) {
             String key = key(orgId, mediaId, version, hash + "-" + generated.width() + "."

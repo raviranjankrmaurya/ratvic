@@ -80,7 +80,7 @@ class MediaServiceTest {
             return null;
         }).when(variants).delete(any(MediaVariant.class));
 
-        RatvicProperties.Media media = new RatvicProperties.Media("local", "", "", "", "", "", "",
+        RatvicProperties.Media media = new RatvicProperties.Media("local", "", "", "", "", "", "", "auto", true,
                 20L * 1024 * 1024, 900, List.of(320, 640, 1280), List.of("WEBP"), 0.82f, 160, 8000,
                 "public, max-age=31536000, immutable", storageRoot.toString());
         RatvicProperties properties = new RatvicProperties(

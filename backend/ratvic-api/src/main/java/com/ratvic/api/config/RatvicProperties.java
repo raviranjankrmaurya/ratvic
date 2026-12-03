@@ -32,6 +32,10 @@ public record RatvicProperties(Security security, Storage storage, Email email, 
             String secretAccessKey,
             String publicBaseUrl,
             String endpoint,
+            /** S3 region: `auto` for Cloudflare R2, the project region for Supabase/B2. */
+            String region,
+            /** Keep the uploaded original alongside the variants. Off saves storage on small buckets. */
+            boolean storeOriginal,
             long maxUploadBytes,
             long presignTtlSeconds,
             java.util.List<Integer> widths,

@@ -13,7 +13,7 @@ canonical URL per page and no duplicate-content split.
 | `console.ratvic.in` | admin console | Vercel (`ratvic-console`) |
 | `crm.ratvic.in` | CRM | Vercel (`ratvic-crm`) |
 | `api.ratvic.in` | Spring Boot API | Render (`ratvic-api`) |
-| `cdn.ratvic.in` | media variants | Cloudflare R2 custom domain |
+| `cdn.ratvic.in` | media variants | Cloudflare R2 custom domain (optional — see below) |
 
 ## Step 1 — Add the domains in the platforms first
 
@@ -107,6 +107,13 @@ dig +short ratvic.in TXT
 
 Browser checks: sign in on `app.ratvic.in` (Network tab → requests to `api.ratvic.in`, no CORS
 errors), upload an image in the console and confirm it loads from `cdn.ratvic.in`.
+
+## If media is not on Cloudflare R2
+
+A custom domain in front of the bucket needs the zone to be active on Cloudflare. When media lives
+on another S3-compatible store (Supabase Storage, Backblaze B2) or the domain stays on GoDaddy DNS,
+skip the `cdn` record entirely: leave `R2_PUBLIC_BASE_URL` empty and the API returns presigned URLs
+that point straight at the provider. Nothing else changes.
 
 ## Troubleshooting
 

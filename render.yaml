@@ -103,6 +103,12 @@ services:
       # with a one-year immutable cache; when empty the API returns presigned URLs.
       - key: R2_PUBLIC_BASE_URL
         sync: false
+      # `auto` for Cloudflare R2. For another S3-compatible store (Supabase Storage, Backblaze
+      # B2, MinIO) put its region here and its S3 URL in R2_ENDPOINT.
+      - key: R2_REGION
+        value: auto
+      - key: R2_ENDPOINT
+        sync: false
 
       # --------------------------------------------------------------------- integrations
       # Optional: blank uses the logging sender, so no mail leaves the process.

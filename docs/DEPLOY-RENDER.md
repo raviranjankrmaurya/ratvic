@@ -240,3 +240,47 @@ The blueprint and configuration are committed and reviewed; the **deployment its
 been executed from this environment**. This sandbox has no Docker daemon, no Neon or Redis
 credentials, and no Maven Central access, so the API image has never been built here. The
 first real verification is the `register` call in step 4.
+
+## Appendix — object storage without a credit card
+
+Cloudflare R2 is the default and the cheapest at scale, but adding it requires a payment method.
+If that is not an option, the media adapter speaks plain S3, so any S3-compatible store works.
+Two free alternatives:
+
+### Supabase Storage (1 GB free, no card)
+
+1. Create a project at supabase.com (free tier).
+2. **Storage → Create bucket** → name it `ratvic-media` → keep it **private**.
+3. **Project Settings → Storage → S3 connection** → *New access key*. Note the endpoint,
+   region and the access/secret keys.
+4. Render environment:
+
+   | Variable | Value |
+   | --- | --- |
+   | `RATVIC_MEDIA_PROVIDER` | `r2` (the adapter is generic S3) |
+   | `R2_ENDPOINT` | `https://<project-ref>.supabase.co/storage/v1/s3` |
+   | `R2_REGION` | the region Supabase shows (e.g. `ap-south-1`) |
+   | `R2_BUCKET` | `ratvic-media` |
+   | `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` | from step 3 |
+   | `R2_PUBLIC_BASE_URL` | leave empty — the API returns presigned URLs |
+   | `RATVIC_MEDIA_STORE_ORIGINAL` | `false` (1 GB fills quickly) |
+   | `RATVIC_MEDIA_WIDTHS` | `320,640` on a free Render instance (512 MB RAM) |
+
+   The bucket is private, so every variant URL is a signed URL. That is the same code path as a
+   private R2 bucket, no extra work.
+
+### Backblaze B2 (10 GB free)
+
+Same shape: create a bucket, create an application key with read/write on that bucket only, then
+set `R2_ENDPOINT=https://s3.<region>.backblazeb2.com`, `R2_REGION=<region>`, `R2_BUCKET`,
+and the key pair. B2 may ask for a payment method at signup even for the free allowance.
+
+### What is not free
+
+- **Render persistent disk** (invoice PDFs) exists only on paid instances. On the free instance
+  `RATVIC_STORAGE=local` writes to an ephemeral filesystem, so uploaded PDFs disappear on every
+  deploy while their metadata rows survive in Neon. Media is unaffected — those bytes are in the
+  bucket.
+- **Render free instances sleep** after inactivity; the first request afterwards takes ~50 s.
+- **Image encoding is RAM-hungry.** 512 MB is workable only with reduced widths, which is why
+  the table above sets `RATVIC_MEDIA_WIDTHS=320,640`.

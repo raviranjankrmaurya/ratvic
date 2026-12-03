@@ -99,6 +99,12 @@ ratvic:
     # it (immutable, versioned keys); when empty, the API returns presigned URLs instead.
     public-base-url: ${R2_PUBLIC_BASE_URL:}
     endpoint: ${R2_ENDPOINT:}
+    # `auto` for Cloudflare R2. For another S3-compatible provider (Supabase, Backblaze B2,
+    # MinIO) set that provider's region and point `endpoint` at its S3 URL.
+    region: ${R2_REGION:auto}
+    # Keeping the original costs roughly one extra variant's worth of storage per image. Turn it
+    # off on a small free bucket; re-crops then start from the largest generated variant.
+    store-original: ${RATVIC_MEDIA_STORE_ORIGINAL:true}
     max-upload-bytes: ${RATVIC_MEDIA_MAX_UPLOAD_BYTES:20971520}
     presign-ttl-seconds: ${RATVIC_MEDIA_PRESIGN_TTL_SECONDS:900}
     widths: ${RATVIC_MEDIA_WIDTHS:320,640,1280}

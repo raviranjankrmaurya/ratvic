@@ -77,9 +77,9 @@ class CampaignConsentTest {
                 new RatvicProperties.Storage("local", "/tmp"),
                 new RatvicProperties.Email("resend", "", "RATVIC <hello@ratvic.in>", "hello@ratvic.in"),
                 new RatvicProperties.Ai(false, 4000),
-                new RatvicProperties.Media("local", "", "", "", "", "", "", 20L * 1024 * 1024, 900,
-                        java.util.List.of(320, 640, 1280), java.util.List.of("WEBP", "AVIF"), 0.82f, 160, 8000,
-                        "public, max-age=31536000, immutable", "/tmp/ratvic-media"));
+                new RatvicProperties.Media("local", "", "", "", "", "", "", "auto", true,
+                        20L * 1024 * 1024, 900, java.util.List.of(320, 640, 1280), java.util.List.of("WEBP", "AVIF"),
+                        0.82f, 160, 8000, "public, max-age=31536000, immutable", "/tmp/ratvic-media"));
 
         service = new CampaignService(contacts, suppressions, templates, segments, campaigns, recipients,
                 sender, mock(AuditService.class), properties);

@@ -52,15 +52,17 @@ public class R2MediaStorage implements MediaStorage {
                 AwsBasicCredentials.create(media.accessKeyId(), media.secretAccessKey()));
         var configuration = S3Configuration.builder().pathStyleAccessEnabled(true).build();
 
+        // R2 wants `auto`; other S3-compatible providers want their own region name.
+        Region region = Region.of(media.region() == null || media.region().isBlank() ? "auto" : media.region());
         this.client = S3Client.builder()
                 .endpointOverride(URI.create(endpoint))
-                .region(Region.of("auto"))
+                .region(region)
                 .credentialsProvider(credentials)
                 .serviceConfiguration(configuration)
                 .build();
         this.presigner = S3Presigner.builder()
                 .endpointOverride(URI.create(endpoint))
-                .region(Region.of("auto"))
+                .region(region)
                 .credentialsProvider(credentials)
                 .serviceConfiguration(configuration)
                 .build();
