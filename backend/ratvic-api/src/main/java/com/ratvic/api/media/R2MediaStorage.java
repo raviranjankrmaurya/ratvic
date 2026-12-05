@@ -20,6 +20,8 @@ import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignReques
 
 import java.net.URI;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Cloudflare R2 adapter (S3-compatible API).
@@ -37,12 +39,19 @@ public class R2MediaStorage implements MediaStorage {
     private final String publicBaseUrl;
 
     public R2MediaStorage(RatvicProperties.Media media) {
-        if (isBlank(media.accountId()) || isBlank(media.accessKeyId()) || isBlank(media.secretAccessKey())
-                || isBlank(media.bucket())) {
+        // Name the missing variables explicitly: "one of five is blank" is the difference between
+        // a one-minute fix and a deploy loop.
+        List<String> missing = new ArrayList<>();
+        if (isBlank(media.accountId())) missing.add("R2_ACCOUNT_ID");
+        if (isBlank(media.accessKeyId())) missing.add("R2_ACCESS_KEY_ID");
+        if (isBlank(media.secretAccessKey())) missing.add("R2_SECRET_ACCESS_KEY");
+        if (isBlank(media.bucket())) missing.add("R2_BUCKET");
+        if (!missing.isEmpty()) {
             throw new IllegalStateException(
-                    "Media provider is 'r2' but R2_ACCOUNT_ID / R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY / R2_BUCKET "
-                            + "are not all set. Configure them in the Render environment, or set "
-                            + "RATVIC_MEDIA_PROVIDER=local for a filesystem store.");
+                    "Media provider is 'r2' but these environment variables are empty: " + String.join(", ", missing)
+                            + ". Either set them, or set RATVIC_MEDIA_PROVIDER=local to use the container filesystem. "
+                            + "For a provider other than Cloudflare R2 (Neon Object Storage, Supabase, Backblaze B2) "
+                            + "also set R2_ENDPOINT and R2_REGION.");
         }
         String endpoint = isBlank(media.endpoint())
                 ? "https://" + media.accountId() + ".r2.cloudflarestorage.com"
