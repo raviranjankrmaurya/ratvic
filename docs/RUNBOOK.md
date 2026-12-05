@@ -50,6 +50,32 @@ deterministic-only, which is a supported mode.
 Health: `GET /actuator/health` returns `{"status":"UP"}`. The container image has a
 `HEALTHCHECK` on the same endpoint.
 
+## Uptime monitoring (UptimeRobot)
+
+Use the dedicated probe, not the aggregate health endpoint:
+
+| Setting | Value |
+| --- | --- |
+| Monitor type | HTTPS |
+| URL | `https://api.ratvic.in/ping` (or `https://<service>.onrender.com/ping`) |
+| Interval | 5 minutes |
+| Keyword | `OK` (optional; the body is exactly `OK`) |
+| Expected response | `200`, `Content-Type: text/plain`, `Cache-Control: no-store` |
+
+**Why not `/actuator/health`.** The aggregate health endpoint runs every health indicator,
+including the database one, so each probe opens a connection. Neon scales its compute to zero
+after a few idle minutes and bills CU-hours only while it runs — a monitor hitting
+`/actuator/health` every five minutes keeps waking the database and spends those hours for no
+reason. `/ping` answers from the web process alone: no database, no Redis, no authentication, and
+it is exempt from rate limiting.
+
+`/actuator/health/liveness` is also safe (the liveness group excludes the database), but `/ping`
+is the explicit, stable contract. Readiness (`/actuator/health/readiness`) *does* include the
+database — that is correct for the platform load balancer, and wrong for a monitor.
+
+A five-minute probe keeps a free Render instance awake. That is the intended trade: the API stays
+warm while the database stays asleep.
+
 ## Backups
 
 - PostgreSQL: nightly `pg_dump`, 30-day retention, restore rehearsed quarterly.

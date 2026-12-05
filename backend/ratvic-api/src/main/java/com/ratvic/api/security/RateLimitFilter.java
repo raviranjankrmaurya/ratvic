@@ -31,6 +31,13 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     private record Window(long epochMinute, AtomicInteger count) {}
 
+    /** Monitors must never be throttled, and health probes are infrastructure traffic. */
+    @Override
+    protected boolean shouldNotFilter(@NonNull HttpServletRequest request) {
+        String path = request.getRequestURI();
+        return "/ping".equals(path) || path.startsWith("/actuator/health");
+    }
+
     @Override
     protected void doFilterInternal(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
                                     @NonNull FilterChain chain) throws ServletException, IOException {
