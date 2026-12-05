@@ -10,6 +10,7 @@ export default defineConfig({
     alias: {
       "@ratvic/design-tokens/tokens.css": alias("../../packages/design-tokens/src/tokens.css"),
       "@": alias("./src"),
+      "@ratvic/auth": fileURLToPath(new URL("../../packages/auth/src/index.ts", import.meta.url)),
       "@ratvic/ui": alias("../../packages/ui/src/index.ts"),
       "@ratvic/design-tokens": alias("../../packages/design-tokens/src/index.ts"),
       "@ratvic/api-client": alias("../../packages/api-client/src/index.ts"),

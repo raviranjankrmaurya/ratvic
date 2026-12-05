@@ -1,7 +1,7 @@
 import { httpApi, type RatvicApi } from "./api";
 import { createMockApi } from "./mock";
 
-export { ApiError, tokenStore, createHttp } from "./http";
+export { ApiError, tokenStore, createHttp, setTokenProvider } from "./http";
 export type { RatvicApi } from "./api";
 export { httpApi, createMockApi };
 

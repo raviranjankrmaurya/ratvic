@@ -7,9 +7,10 @@ import { Button, Field, FormAlert, GridBackdrop, Input, Wordmark } from "@ratvic
 import { loginSchema, type LoginInput } from "@ratvic/validation";
 import { dataMode } from "@ratvic/api-client";
 import { useAuth } from "@/lib/auth";
+import { ClerkSignInPanel } from "@ratvic/auth";
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, authError } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [error, setError] = useState<string | null>(null);
@@ -40,6 +41,12 @@ export default function Login() {
         <p className="mt-2 text-sm text-ink-secondary">
           Reconciliation, approvals and audit for your organisation. Access is limited to members of your organisation.
         </p>
+
+        <div className="mt-8">
+          <ClerkSignInPanel onSignedIn={() => navigate("/overview", { replace: true })} />
+        </div>
+
+        {authError ? <p className="mt-4 text-[12px] text-warning">{authError}</p> : null}
 
         <form onSubmit={handleSubmit(onSubmit)} className="mt-8 space-y-4" noValidate>
           <Field label="Work email" htmlFor="email" required error={errors.email?.message}>

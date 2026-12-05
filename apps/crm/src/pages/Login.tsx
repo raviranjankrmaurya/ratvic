@@ -4,9 +4,10 @@ import { ArrowRight } from "lucide-react";
 import { Button, Field, FormAlert, GridBackdrop, Input, Wordmark } from "@ratvic/ui";
 import { dataMode } from "@ratvic/api-client";
 import { useAuth } from "@/lib/auth";
+import { ClerkSignInPanel } from "@ratvic/auth";
 
 export default function Login() {
-  const { signIn } = useAuth();
+  const { signIn, authError } = useAuth();
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -37,6 +38,12 @@ export default function Login() {
           Platform administration. This surface requires the OWNER role; every endpoint it calls enforces that check on
           the server.
         </p>
+        <div className="mt-8">
+          <ClerkSignInPanel onSignedIn={() => navigate("/overview", { replace: true })} />
+        </div>
+
+        {authError ? <p className="mt-4 text-[12px] text-warning">{authError}</p> : null}
+
         <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
           <Field label="Work email" htmlFor="email" required>
             <Input id="email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />

@@ -110,6 +110,17 @@ services:
       - key: R2_ENDPOINT
         sync: false
 
+      # ------------------------------- Clerk (optional second identity provider)
+      # Coexistence: leave CLERK_ENABLED=false and password sign-in keeps working unchanged.
+      - key: CLERK_ENABLED
+        sync: false
+      # Clerk Frontend API URL, e.g. https://your-app.clerk.accounts.dev
+      - key: CLERK_ISSUER
+        sync: false
+      # Used only to look up an email when the session token has no email claim.
+      - key: CLERK_SECRET_KEY
+        sync: false
+
       # --------------------------------------------------------------------- integrations
       # Optional: blank uses the logging sender, so no mail leaves the process.
       - key: RESEND_API_KEY

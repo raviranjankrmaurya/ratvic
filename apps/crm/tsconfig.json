@@ -5,6 +5,7 @@
     "baseUrl": ".",
     "paths": {
       "@/*": ["src/*"],
+      "@ratvic/auth": ["../../packages/auth/src/index.ts"],
       "@ratvic/ui": ["../../packages/ui/src/index.ts"],
       "@ratvic/design-tokens": ["../../packages/design-tokens/src/index.ts"],
       "@ratvic/api-client": ["../../packages/api-client/src/index.ts"],

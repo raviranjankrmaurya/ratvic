@@ -5,7 +5,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import java.util.List;
 
 @ConfigurationProperties(prefix = "ratvic")
-public record RatvicProperties(Security security, Storage storage, Email email, Ai ai, Media media) {
+public record RatvicProperties(Security security, Storage storage, Email email, Ai ai, Media media, Clerk clerk) {
 
     public record Security(
             String jwtSecret,
@@ -19,6 +19,18 @@ public record RatvicProperties(Security security, Storage storage, Email email, 
     public record Email(String provider, String apiKey, String from, String replyTo) {}
 
     public record Ai(boolean enabled, int maxTokensPerRun) {}
+
+    /**
+     * Clerk is an additional identity provider: it verifies its own session JWTs and we map the
+     * subject onto an existing user account. Organisation and role stay in PostgreSQL.
+     */
+    public record Clerk(
+            boolean enabled,
+            String issuer,
+            String jwksUri,
+            String audience,
+            String secretKey,
+            boolean autoLinkByEmail) {}
 
     /**
      * Media library configuration. `provider` is `r2` in production and `local` for development;

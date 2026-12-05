@@ -9,6 +9,7 @@ import "./styles.css";
 import { App } from "./App";
 import { ToastProvider } from "@ratvic/ui";
 import { AuthProvider } from "./lib/auth";
+import { ClerkProviderIfConfigured } from "@ratvic/auth";
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false } } });
 
@@ -17,9 +18,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <BrowserRouter>
       <QueryClientProvider client={queryClient}>
         <ToastProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <ClerkProviderIfConfigured>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </ClerkProviderIfConfigured>
         </ToastProvider>
       </QueryClientProvider>
     </BrowserRouter>

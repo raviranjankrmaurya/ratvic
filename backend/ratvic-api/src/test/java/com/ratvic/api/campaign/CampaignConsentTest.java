@@ -78,7 +78,8 @@ class CampaignConsentTest {
                 new RatvicProperties.Ai(false, 4000),
                 new RatvicProperties.Media("local", "", "", "", "", "", "", "auto", true,
                         20L * 1024 * 1024, 900, java.util.List.of(320, 640, 1280), java.util.List.of("WEBP", "AVIF"),
-                        0.82f, 160, 8000, "public, max-age=31536000, immutable", "/tmp/ratvic-media"));
+                        0.82f, 160, 8000, "public, max-age=31536000, immutable", "/tmp/ratvic-media"),
+                new RatvicProperties.Clerk(false, "", "", "", "", true));
 
         service = new CampaignService(contacts, suppressions, templates, segments, campaigns, recipients,
                 sender, mock(AuditService.class), properties);

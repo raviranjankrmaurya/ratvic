@@ -7,5 +7,7 @@ import java.util.UUID;
 
 public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> {
     Optional<UserAccount> findByEmailIgnoreCase(String email);
+
+    Optional<UserAccount> findByExternalProviderAndExternalSubject(String externalProvider, String externalSubject);
     boolean existsByEmailIgnoreCase(String email);
 }

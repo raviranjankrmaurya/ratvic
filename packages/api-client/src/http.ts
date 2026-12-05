@@ -20,6 +20,29 @@ export const tokenStore = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
+/**
+ * Optional async token source. The Clerk bridge registers itself here so every request carries a
+ * fresh session token without touching a single call site; when nothing is registered the stored
+ * password-session token is used, which keeps the two sign-in paths independent.
+ */
+let tokenProvider: (() => Promise<string | null>) | null = null;
+
+export function setTokenProvider(provider: (() => Promise<string | null>) | null) {
+  tokenProvider = provider;
+}
+
+async function resolveToken(): Promise<string | null> {
+  if (tokenProvider) {
+    try {
+      const token = await tokenProvider();
+      if (token) return token;
+    } catch {
+      // A failing provider must not break the request: fall back to the stored token.
+    }
+  }
+  return tokenStore.get();
+}
+
 export interface HttpOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
@@ -35,7 +58,7 @@ export interface HttpOptions {
 export function createHttp(baseUrl: string) {
   async function request<T>(path: string, options: HttpOptions = {}): Promise<T> {
     const headers: Record<string, string> = { Accept: "application/json" };
-    const token = tokenStore.get();
+    const token = await resolveToken();
     if (token) headers.Authorization = `Bearer ${token}`;
     if (options.body !== undefined && !options.formData) headers["Content-Type"] = "application/json";
 

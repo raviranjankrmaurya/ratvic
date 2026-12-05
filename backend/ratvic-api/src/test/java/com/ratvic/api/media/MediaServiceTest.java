@@ -80,7 +80,7 @@ class MediaServiceTest {
 
         RatvicProperties.Media media = new RatvicProperties.Media("local", "", "", "", "", "", "", "auto", true,
                 20L * 1024 * 1024, 900, List.of(320, 640, 1280), List.of("WEBP"), 0.82f, 160, 8000,
-                "public, max-age=31536000, immutable", storageRoot.toString());
+                "public, max-age=31536000, immutable", storageRoot.toString()), new RatvicProperties.Clerk(false, "", "", "", "", true));
         RatvicProperties properties = new RatvicProperties(
                 new RatvicProperties.Security("test-secret-that-is-long-enough-for-hmac", 30, 14, List.of(), 120),
                 new RatvicProperties.Storage("local", storageRoot.toString()),

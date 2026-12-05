@@ -98,6 +98,7 @@ Two policies are enforced in code rather than promised in prose:
 - `docs/DEPLOY-RENDER.md` — Render API: blueprint, environment variables, free-tier caveats
 - `docs/DEPLOY-VERCEL.md` — Vercel front ends: projects, build-time variables, custom domains
 - `docs/DOMAINS.md` — ratvic.in DNS on GoDaddy, apex/www, TLS, email records
+- `docs/AUTH.md` — password and Clerk SSO side by side, identity linking, what is not automated
 - `docs/DELIVERY-STATUS.md` — verified vs unverified, and known gaps
 
 ## Licence

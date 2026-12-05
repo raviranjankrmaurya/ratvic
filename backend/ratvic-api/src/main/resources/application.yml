@@ -87,6 +87,19 @@ ratvic:
   ai:
     enabled: ${RATVIC_AI_ENABLED:false}
     max-tokens-per-run: 4000
+  clerk:
+    # Coexistence: when disabled (the default) the API accepts only its own JWTs.
+    enabled: ${CLERK_ENABLED:false}
+    # Frontend API URL of the Clerk application, e.g. https://your-app.clerk.accounts.dev
+    issuer: ${CLERK_ISSUER:}
+    # Defaults to <issuer>/.well-known/jwks.json when empty.
+    jwks-uri: ${CLERK_JWKS_URI:}
+    audience: ${CLERK_AUDIENCE:}
+    # Only needed when the session token carries no email claim (used to look the user up once).
+    secret-key: ${CLERK_SECRET_KEY:}
+    # Link a Clerk identity to an existing account with the same email address.
+    auto-link-by-email: ${CLERK_AUTO_LINK_BY_EMAIL:true}
+
   media:
     # `r2` in production (Cloudflare R2, S3-compatible). `local` writes to disk for development
     # and serves through the authenticated /api/v1/media/blob endpoint.
