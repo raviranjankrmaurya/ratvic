@@ -232,7 +232,7 @@ credentials — so treat a green result as the first real proof, not a formality
 | Site calls `localhost:8080` | `VITE_API_BASE_URL` set after the last build | redeploy the static site with a cleared build cache |
 | First request after idle takes ~60 s | Render free web service cold start (+ Neon compute resume) | use a paid instance for demos, or warm it before a call |
 | `/actuator/health` shows `redis: DOWN` but API serves | Redis unreachable or TLS/auth wrong | fix credentials; readiness is unaffected by design |
-| API will not start: "Media provider is 'r2' but R2_… are not all set" | one of the five R2 variables is missing | fill all five, or set `RATVIC_MEDIA_PROVIDER=local` for a disk-backed run |
+| API will not start: "Media provider is 'r2' but R2_… are not all set" | `RATVIC_MEDIA_PROVIDER=r2` while the bucket credentials are missing | either fill the five storage variables, or set `RATVIC_MEDIA_PROVIDER=local` (the blueprint default) and redeploy |
 | Upload returns 500 `no_image_encoder` | no ImageIO writer for the configured formats | keep `RATVIC_MEDIA_FORMATS=WEBP` or add the AVIF plugin |
 | Images 403 after upload | bucket is private but `R2_PUBLIC_BASE_URL` is set to a domain that is not connected | either connect the domain or clear the variable to use presigned URLs |
 | `No space left` / documents vanish after deploy | disk not attached (free plan) | attach the disk on a paid instance, or implement the S3 adapter |
@@ -243,6 +243,20 @@ The blueprint and configuration are committed and reviewed; the **deployment its
 been executed from this environment**. This sandbox has no Docker daemon, no Neon or Redis
 credentials, and no Maven Central access, so the API image has never been built here. The
 first real verification is the `register` call in step 4.
+
+## Media storage: what is required, and what is not
+
+The database (Neon) and the object store are two different services:
+
+- **Neon** stores rows — organisations, invoices, users, media *metadata*. It cannot hold image
+  binaries, and this platform deliberately never writes binaries to PostgreSQL.
+- **The object store** holds the image and document bytes. It is optional at boot: with
+  `RATVIC_MEDIA_PROVIDER=local` the API starts and the media library writes to the container's
+  filesystem. That is fine for a demo; on a free instance the files are lost on redeploy, so a
+  real bucket is needed before customers upload anything they care about.
+
+Any S3-compatible store works — Cloudflare R2, Supabase Storage, Backblaze B2, MinIO, S3 itself.
+Set `R2_ENDPOINT` + `R2_REGION` for providers other than R2.
 
 ## Appendix — object storage without a credit card
 

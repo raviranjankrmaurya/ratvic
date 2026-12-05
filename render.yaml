@@ -86,11 +86,12 @@ services:
       - key: RATVIC_STORAGE_ROOT
         value: /var/ratvic/documents
 
-      # --------------------------------------------------- Cloudflare R2 (media library)
-      # Binaries live in R2, never in PostgreSQL or Redis. Create an API token with
-      # Object Read & Write on this one bucket; the secret is entered in the dashboard.
+      # --------------------------------------------------- media storage (S3-compatible)
+      # Binaries never live in PostgreSQL or Redis. Start on the filesystem so the API boots
+      # without object-storage credentials; switch to `r2` (R2, Supabase Storage, Backblaze B2,
+      # MinIO — all speak S3) once the bucket exists. See docs/DEPLOY-RENDER.md.
       - key: RATVIC_MEDIA_PROVIDER
-        value: r2
+        value: local
       - key: R2_ACCOUNT_ID
         sync: false
       - key: R2_BUCKET
