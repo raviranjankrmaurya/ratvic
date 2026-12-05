@@ -18,7 +18,7 @@ import java.util.UUID;
 @Service
 public class CrmService {
     private final CompanyRepository companies;
-    private final ContactRepository contacts;
+    private final CrmContactRepository contacts;
     private final LeadRepository leads;
     private final DealRepository deals;
     private final ActivityRepository activities;
@@ -26,7 +26,7 @@ public class CrmService {
     private final ProposalRepository proposals;
     private final AuditService audit;
 
-    public CrmService(CompanyRepository companies, ContactRepository contacts, LeadRepository leads,
+    public CrmService(CompanyRepository companies, CrmContactRepository contacts, LeadRepository leads,
                       DealRepository deals, ActivityRepository activities, TaskRepository tasks,
                       ProposalRepository proposals, AuditService audit) {
         this.companies = companies;

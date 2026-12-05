@@ -23,9 +23,29 @@ import static org.assertj.core.api.Assertions.assertThat;
 class RepositoryRegistrationTest {
 
     @Test
+    @DisplayName("no two repositories share a simple name, which would collide as bean names")
+    void repositoryBeanNamesAreUnique() throws Exception {
+        List<String> simpleNames = scanRepositories().stream()
+                .map(Class::getSimpleName)
+                .toList();
+
+        assertThat(simpleNames).as("repository simple names").doesNotHaveDuplicates();
+    }
+
+    @Test
     @DisplayName("every repository interface is top-level, so Spring Data can register it")
     void repositoriesAreTopLevel() throws Exception {
-        List<String> repositories = new ArrayList<>();
+        List<String> repositories = scanRepositories().stream().map(Class::getName).toList();
+
+        assertThat(repositories).as("repository interfaces found").hasSizeGreaterThanOrEqualTo(25);
+        assertThat(repositories)
+                .as("nested repositories are invisible to Spring Data — give each one its own file")
+                .noneMatch(name -> name.contains("$"));
+    }
+
+    /** Every compiled interface in the API package that extends Spring Data's Repository. */
+    private List<Class<?>> scanRepositories() throws Exception {
+        List<Class<?>> found = new ArrayList<>();
 
         Resource[] resources = new PathMatchingResourcePatternResolver()
                 .getResources("classpath*:com/ratvic/api/**/*.class");
@@ -44,13 +64,9 @@ class RepositoryRegistrationTest {
                 continue; // a class that cannot be loaded cannot be a repository either
             }
             if (type.isInterface() && Repository.class.isAssignableFrom(type)) {
-                repositories.add(type.getName());
+                found.add(type);
             }
         }
-
-        assertThat(repositories).as("repository interfaces found").hasSizeGreaterThanOrEqualTo(25);
-        assertThat(repositories)
-                .as("nested repositories are invisible to Spring Data — give each one its own file")
-                .noneMatch(name -> name.contains("$"));
+        return found;
     }
 }

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ContactRepository extends JpaRepository<Contact, UUID> {
+public interface CrmContactRepository extends JpaRepository<Contact, UUID> {
     Page<Contact> findByOrgIdOrderByFullNameAsc(UUID orgId, Pageable pageable);
     Optional<Contact> findByIdAndOrgId(UUID id, UUID orgId);
     long countByOrgId(UUID orgId);

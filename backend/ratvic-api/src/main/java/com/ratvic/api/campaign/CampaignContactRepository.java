@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface ContactRepository extends JpaRepository<EmailContact, UUID> {
+public interface CampaignContactRepository extends JpaRepository<EmailContact, UUID> {
     Page<EmailContact> findByOrgIdOrderByCreatedAtDesc(UUID orgId, Pageable pageable);
     Optional<EmailContact> findByOrgIdAndEmailIgnoreCase(UUID orgId, String email);
     long countByOrgIdAndConsentTrueAndStatus(UUID orgId, ContactStatus status);

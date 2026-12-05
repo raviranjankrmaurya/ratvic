@@ -30,7 +30,7 @@ public class CampaignService {
     private static final Logger log = LoggerFactory.getLogger(CampaignService.class);
     private static final int MAX_ATTEMPTS = 3;
 
-    private final ContactRepository contacts;
+    private final CampaignContactRepository contacts;
     private final SuppressionRepository suppressions;
     private final TemplateRepository templates;
     private final SegmentRepository segments;
@@ -40,7 +40,7 @@ public class CampaignService {
     private final AuditService audit;
     private final RatvicProperties properties;
 
-    public CampaignService(ContactRepository contacts, SuppressionRepository suppressions, TemplateRepository templates,
+    public CampaignService(CampaignContactRepository contacts, SuppressionRepository suppressions, TemplateRepository templates,
                            SegmentRepository segments, CampaignRepository campaigns, RecipientRepository recipients,
                            EmailSender sender, AuditService audit, RatvicProperties properties) {
         this.contacts = contacts;

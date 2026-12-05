@@ -29,14 +29,14 @@ class CampaignConsentTest {
     private final UUID orgId = UUID.randomUUID();
     private final UUID campaignId = UUID.randomUUID();
     private final List<EmailSender.OutboundEmail> delivered = new ArrayList<>();
-    private ContactRepository contacts;
+    private CampaignContactRepository contacts;
     private SuppressionRepository suppressions;
     private CampaignService service;
     private Campaign campaign;
 
     @BeforeEach
     void setUp() {
-        contacts = mock(ContactRepository.class);
+        contacts = mock(CampaignContactRepository.class);
         suppressions = mock(SuppressionRepository.class);
         CampaignRepository campaigns = mock(CampaignRepository.class);
         RecipientRepository recipients = mock(RecipientRepository.class);
