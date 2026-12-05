@@ -19,7 +19,7 @@ class R2PresignTest {
     private RatvicProperties.Media media(String publicBaseUrl) {
         return new RatvicProperties.Media("r2", "ratvic-media", "acc123", "AKIAEXAMPLE", "secret-example",
                 publicBaseUrl, "", "auto", true, 20L * 1024 * 1024, 900, List.of(320), List.of("WEBP"), 0.82f, 160,
-                8000, "public, max-age=31536000, immutable", "/tmp/media"));
+                8000, "public, max-age=31536000, immutable", "/tmp/media");
     }
 
     @Test
@@ -49,7 +49,7 @@ class R2PresignTest {
     @DisplayName("missing credentials fail fast at startup, not at the first upload")
     void failsFastWithoutCredentials() {
         var incomplete = new RatvicProperties.Media("r2", "", "", "", "", "", "", "auto", true,
-                1, 900, List.of(320), List.of("WEBP"), 0.82f, 160, 8000, "public", "/tmp"));
+                1, 900, List.of(320), List.of("WEBP"), 0.82f, 160, 8000, "public", "/tmp");
         assertThatThrownBy(() -> new R2MediaStorage(incomplete))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("R2_ACCOUNT_ID");
