@@ -3,6 +3,7 @@ package com.ratvic.api.config;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.Resource;
+import org.springframework.stereotype.Component;
 import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.data.repository.Repository;
 
@@ -33,6 +34,17 @@ class RepositoryRegistrationTest {
     }
 
     @Test
+    @DisplayName("no two components share a simple name, which would collide as bean names")
+    void componentBeanNamesAreUnique() throws Exception {
+        List<String> names = scanAllClasses().stream()
+                .filter(type -> type.isAnnotationPresent(Component.class))
+                .map(Class::getSimpleName)
+                .toList();
+
+        assertThat(names).as("component bean names").doesNotHaveDuplicates();
+    }
+
+    @Test
     @DisplayName("every repository interface is top-level, so Spring Data can register it")
     void repositoriesAreTopLevel() throws Exception {
         List<String> repositories = scanRepositories().stream().map(Class::getName).toList();
@@ -45,6 +57,13 @@ class RepositoryRegistrationTest {
 
     /** Every compiled interface in the API package that extends Spring Data's Repository. */
     private List<Class<?>> scanRepositories() throws Exception {
+        return scanAllClasses().stream()
+                .filter(type -> type.isInterface() && Repository.class.isAssignableFrom(type))
+                .toList();
+    }
+
+    /** Every class in the API package that the test JVM can load. */
+    private List<Class<?>> scanAllClasses() throws Exception {
         List<Class<?>> found = new ArrayList<>();
 
         Resource[] resources = new PathMatchingResourcePatternResolver()
@@ -63,9 +82,7 @@ class RepositoryRegistrationTest {
             } catch (Throwable ignored) {
                 continue; // a class that cannot be loaded cannot be a repository either
             }
-            if (type.isInterface() && Repository.class.isAssignableFrom(type)) {
-                found.add(type);
-            }
+            found.add(type);
         }
         return found;
     }
