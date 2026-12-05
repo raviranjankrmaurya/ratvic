@@ -25,6 +25,13 @@ public class UserAccount {
     @Column(name = "full_name", nullable = false)
     private String fullName;
 
+    /** Subject of the external identity provider (Clerk `user_…`). Null for password-only accounts. */
+    @Column(name = "external_subject", length = 255)
+    private String externalSubject;
+
+    @Column(name = "external_provider", length = 40)
+    private String externalProvider;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
